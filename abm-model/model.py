@@ -1,18 +1,24 @@
 from mesa import Model
+from mesa.datacollection import DataCollector
 from mesa.space import MultiGrid
-from mesa.time import RandomActivation
 from agent import HouseholdAgent
 import random
 import math
 
 class UrbanModel(Model):
     def __init__(self, num_agents):
+        super().__init__()
         self.num_agents = num_agents
         self.urban_areas = self.create_urban_areas()
         self.grid_width, self.grid_height = self.calculate_grid_size()
         self.grid = MultiGrid(self.grid_width, self.grid_height, torus=False)
-        self.schedule = RandomActivation(self)
+        # Set up data collection
+        self.datacollector = DataCollector(
+            model_reporters={"H": "households"},
+            agent_reporters={"HP owner": "hp_owner"},
+        )
         self.running = True  # Indicates if the model is running
+        self.datacollector.collect(self)
 
         # Assign urban areas
         self.assign_urban_areas()
@@ -83,7 +89,8 @@ class UrbanModel(Model):
 
         for area, count in area_counts.items():
             for i in range(count):
-                household = HouseholdAgent(i, self, area)
+                age = random.randint(0, 100)  # Example age assignment
+                household = HouseholdAgent(self, area, age)
                 households.append(household)
                 self.place_agent(household, area)
         return households
@@ -95,4 +102,5 @@ class UrbanModel(Model):
             self.grid.place_agent(agent, cell)
 
     def step(self):
-        self.schedule.step()
+        self.agents.shuffle_do("step")
+        self.datacollector.collect(self)

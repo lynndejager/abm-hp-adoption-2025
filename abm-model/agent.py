@@ -1,9 +1,10 @@
 from mesa import Agent
 import random
 
-class Household(Agent):
-    def __init__(self, unique_id, model, area_type, age):
-        super().__init__(unique_id, model)
+class HouseholdAgent(Agent):
+     
+    def __init__(self, model, area_type, age):
+        super().__init__(model)
         self.area_type = area_type
         self.age = age
         self.hp_owner = self.determine_hp_owner()
@@ -50,29 +51,6 @@ class Household(Agent):
     def match_need_of_new_system(self):
         return random.choice([0, 1])  # Example match
 
-    def recommend(self):
-        if self.hp_owner:
-            noise_annoyance = random.random() < 0.05
-            technical_failures = random.random() < 0.24
-            performance_below_expectation = random.random() < 0.7
-            satisfaction = "VERY"  # Placeholder for satisfaction level
-
-            if (noise_annoyance + technical_failures + performance_below_expectation) < 0.5 and satisfaction == "VERY":
-                self.attributes["recommendation"] = True
-
-    def get_recommendation(self, network):
-        if not self.hp_owner:
-            if any(agent.hp_owner and agent.attributes["recommendation"] for agent in network):
-                self.attributes["recommendation"] = 1
-
-    def trigger_check(self, boiler_age, renovation_intention):
-        if not self.hp_owner:
-            if boiler_age > 15 or renovation_intention == 1:
-                self.active = True
-
-    def prob_adoption(self):
-        if self.active:
-            baseline = 0  # Define baseline
-            adoption_probability = 1 / (1 + random.expovariate(- (baseline + sum(self.attributes.values()))))
-            if adoption_probability > 0.5:
-                self.hp_owner = True  # Adopt heat pump
+    def step(self):
+        # Define the behavior of the agent in each step
+        pass

@@ -1,21 +1,23 @@
-from mesa import Model
 from mesa.batchrunner import batch_run
-from model import ABMModel
+from model import UrbanModel
+import pandas as pd
 
 def run_batch_simulation(num_runs, num_steps):
-    model = ABMModel()
+    params = {"num_agents": 100}  # Example fixed parameter
+
     batch_runner = batch_run(
-        model,
-        variable_name="adoption_rate",
+        UrbanModel,
+        parameters=params,
         iterations=num_runs,
         max_steps=num_steps,
+        number_processes=1,
         data_collection_period=1,
+        display_progress=True,
     )
-    batch_runner.run_all()
-    return batch_runner.get_results()
+    return batch_runner
 
 if __name__ == "__main__":
     num_runs = 1  # Number of simulations to run
-    num_steps = 500  # Number of time steps for each simulation
-    results = run_batch_simulation(num_runs, num_steps)
+    num_steps = 5  # Number of time steps for each simulation
+    results = pd.DataFrame(run_batch_simulation(num_runs, num_steps))
     print(results)
