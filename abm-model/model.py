@@ -2,6 +2,7 @@ from mesa import Model
 from mesa.datacollection import DataCollector
 from mesa.space import MultiGrid
 from agent import HouseholdAgent
+import networkx as nx
 import random
 import math
 
@@ -12,31 +13,31 @@ class UrbanModel(Model):
         self.urban_areas = self.create_urban_areas()
         self.grid_width, self.grid_height, self.area_cells = self.calculate_grid_size()
         self.grid = MultiGrid(self.grid_width, self.grid_height, torus=False)
-        self.running = True  # Indicates if the model is running
-
-        # Assign urban areas
-        self.assign_urban_areas()
+        # Initialize cell_area_map
+        self.cell_areas, self.cell_area_map = self.assign_urban_areas()
 
         # Create and place agents
         for i in range(self.num_agents):
             age = random.randint(0, 100)  # Example age assignment
-    
          # Randomly select an area type based on urban percentages 
          # (treating the percentages as the relative likelihood of each area type being selected)
             area_type = random.choices(
                 population=list(self.urban_areas.keys()),
                 weights=list(self.urban_areas.values()),
                 k=1)[0]
-    
             a = HouseholdAgent(self, area_type, age)
             self.agents.add(a)
             self.place_agent(a, area_type)
+
+        # Create proximity-based small-world network
+        self.network = self.create_proximity_network()
 
         # Set up data collection
         self.datacollector = DataCollector(
             model_reporters={"W":"grid_width", "H": "grid_height", "A": "area_cells"},
             agent_reporters={"HP owner": "hp_owner","Position": lambda a: a.pos, "Area Type": "area_type", "Age": "age"}
         )
+        self.running = True  # Indicates if the model is running
         self.datacollector.collect(self)
 
     def create_urban_areas(self):
@@ -67,15 +68,16 @@ class UrbanModel(Model):
             total_area += area_size
             area_cells[area] = math.ceil(area_size)
            
-        grid_size = math.ceil(math.sqrt(total_area))
+        grid_size = math.ceil(math.sqrt(total_area)) + 100  # Add some extra space
         return grid_size, grid_size, area_cells
     def assign_urban_areas(self):
         center_x, center_y = self.grid.width // 2, self.grid.height // 2
         self.cell_areas = {}
+        self.cell_area_map = {}  # Dictionary to store cell to area type mapping
 
         def get_distance(cell):
             x, y = cell
-            return abs(x - center_x) + abs(y - center_y)
+            return ((x - center_x) ** 2 + (y - center_y) ** 2) ** 0.5
 
         all_cells = [(x, y) for x in range(self.grid.width) for y in range(self.grid.height)]
         all_cells.sort(key=get_distance)
@@ -89,12 +91,37 @@ class UrbanModel(Model):
                         self.cell_areas[cell].append(area)
                     else:
                         self.cell_areas[cell] = [area]
+                    self.cell_area_map[cell] = area  # Record the cell to area type mapping
+        return self.cell_areas, self.cell_area_map
 
     def place_agent(self, agent, area_type):
         possible_cells = [cell for cell, areas in self.cell_areas.items() if area_type in areas]
         if possible_cells:
             cell = random.choice(possible_cells)
             self.grid.place_agent(agent, cell)
+
+    def create_proximity_network(self, rewiring_prob=0.1):
+        network = nx.Graph()
+        for agent in self.agents:
+            self.network.add_node(agent)
+        
+        for agent in self.agents:
+            distances = []
+            for other_agent in self.agents:
+                if agent != other_agent:
+                    dist = math.sqrt((agent.pos[0] - other_agent.pos[0]) ** 2 + (agent.pos[1] - other_agent.pos[1]) ** 2)
+                    distances.append((dist, other_agent))
+            distances.sort(key=lambda x: x[0])
+            for _, neighbor in distances[:10]:  # Connect to up to 10 nearest neighbors
+                if random.random() < rewiring_prob:
+                    # Rewire to a random agent
+                    random_agent = random.choice(self.agents)
+                    while random_agent == agent or self.network.has_edge(agent, random_agent):
+                        random_agent = random.choice(self.agents)
+                    self.network.add_edge(agent, random_agent)
+                else:
+                    self.network.add_edge(agent, neighbor)
+        return network
 
     def step(self):
         self.agents.shuffle_do("step")
