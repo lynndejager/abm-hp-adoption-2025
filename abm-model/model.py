@@ -36,7 +36,7 @@ class UrbanModel(Model):
 
         # Set up data collection
         self.datacollector = DataCollector(
-            model_reporters={"W":"grid_width", "H": "grid_height", "A": "area_cells"},
+            model_reporters={"W":"grid_width", "H": "grid_height"},
             agent_reporters={"HP owner": "hp_owner","Position": lambda a: a.pos, "Area Type": "area_type", "Age": "age"}
         )
         self.running = True  # Indicates if the model is running
@@ -125,9 +125,6 @@ class UrbanModel(Model):
     def step(self):
         self.agents.shuffle_do("step")
         self.datacollector.collect(self)
-
-    def print_network_info(self):
-        print(nx.info(self.network))
 
     def visualize_network(self):
         pos = {agent: (agent.pos[1], agent.pos[0]) for agent in self.agents}
