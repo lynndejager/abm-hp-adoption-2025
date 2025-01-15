@@ -20,4 +20,7 @@ if __name__ == "__main__":
     num_runs = 1  # Number of simulations to run
     num_steps = 5  # Number of time steps for each simulation
     results = pd.DataFrame(run_batch_simulation(num_runs, num_steps))
+    # Save results to a CSV file
+    results.to_csv("batch_run_results.csv", index=False)
+    
     print(results)
