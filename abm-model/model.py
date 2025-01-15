@@ -5,6 +5,7 @@ from agent import HouseholdAgent
 import networkx as nx
 import random
 import math
+import matplotlib.pyplot as plt
 
 class UrbanModel(Model):
     def __init__(self, num_agents):
@@ -15,7 +16,7 @@ class UrbanModel(Model):
         self.grid = MultiGrid(self.grid_width, self.grid_height, torus=False)
         # Initialize cell_area_map
         self.cell_areas, self.cell_area_map = self.assign_urban_areas()
-
+        
         # Create and place agents
         for i in range(self.num_agents):
             age = random.randint(0, 100)  # Example age assignment
@@ -30,7 +31,8 @@ class UrbanModel(Model):
             self.place_agent(a, area_type)
 
         # Create proximity-based small-world network
-        # self.network = self.create_proximity_network()
+        self.network = nx.Graph()
+        self.create_proximity_network()
 
         # Set up data collection
         self.datacollector = DataCollector(
@@ -100,28 +102,35 @@ class UrbanModel(Model):
             cell = random.choice(possible_cells)
             self.grid.place_agent(agent, cell)
 
-    # def create_proximity_network(self, rewiring_prob=0.1):
-    #     network = nx.Graph()
-    #     for agent in self.agents:
-    #         self.network.add_node(agent)
-    #     for agent in self.agents:
-    #         distances = []
-    #         for other_agent in self.agents:
-    #             if agent != other_agent:
-    #                 dist = math.sqrt((agent.pos[0] - other_agent.pos[0]) ** 2 + (agent.pos[1] - other_agent.pos[1]) ** 2)
-    #                 distances.append((dist, other_agent))
-    #         distances.sort(key=lambda x: x[0])
-    #         for _, neighbor in distances[:10]:  # Connect to up to 10 nearest neighbors
-    #             if random.random() < rewiring_prob:
-    #                 # Rewire to a random agent
-    #                 random_agent = random.choice(self.agents)
-    #                 while random_agent == agent or self.network.has_edge(agent, random_agent):
-    #                     random_agent = random.choice(self.agents)
-    #                 self.network.add_edge(agent, random_agent)
-    #             else:
-    #                 self.network.add_edge(agent, neighbor)
-    #     return network
-
+    def create_proximity_network(self, rewiring_prob=0.1):
+        for agent in self.agents:
+            self.network.add_node(agent)
+        for agent in self.agents:
+            distances = []
+            for other_agent in self.agents:
+                if agent != other_agent:
+                    dist = math.sqrt((agent.pos[0] - other_agent.pos[0]) ** 2 + (agent.pos[1] - other_agent.pos[1]) ** 2)
+                    distances.append((dist, other_agent))
+            distances.sort(key=lambda x: x[0])
+            for _, neighbor in distances[:10]:  # Connect to up to 10 nearest neighbors
+                if random.random() < rewiring_prob:
+                    # Rewire to a random agent
+                    random_agent = random.choice(self.agents)
+                    while random_agent == agent or self.network.has_edge(agent, random_agent):
+                        random_agent = random.choice(self.agents)
+                    self.network.add_edge(agent, random_agent)
+                else:
+                    self.network.add_edge(agent, neighbor)
+        return self.network
     def step(self):
         self.agents.shuffle_do("step")
         self.datacollector.collect(self)
+
+    def print_network_info(self):
+        print(nx.info(self.network))
+
+    def visualize_network(self):
+        pos = {agent: (agent.pos[1], agent.pos[0]) for agent in self.agents}
+        plt.figure(figsize=(10, 10))
+        nx.draw(self.network, pos, with_labels=True, node_size=50, node_color="blue", edge_color="gray")
+        plt.show()
