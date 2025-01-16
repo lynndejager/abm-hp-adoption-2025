@@ -16,7 +16,8 @@ class UrbanModel(Model):
         self.grid = MultiGrid(self.grid_width, self.grid_height, torus=False)
         # Initialize cell_area_map
         self.cell_areas, self.cell_area_map = self.assign_urban_areas()
-        
+        self.network = nx.Graph()
+
         # Create and place agents
         for i in range(self.num_agents):
             age = random.randint(0, 100)  # Example age assignment
@@ -31,16 +32,27 @@ class UrbanModel(Model):
             self.place_agent(a, area_type)
 
         # Create proximity-based small-world network
-        self.network = nx.Graph()
         self.create_proximity_network()
 
         # Set up data collection
         self.datacollector = DataCollector(
-            model_reporters={"W":"grid_width", "H": "grid_height"},
-            agent_reporters={"HP owner": "hp_owner","Position": lambda a: a.pos, "Area Type": "area_type", "Age": "age"}
+            model_reporters={"Total HP Owners": self.count_hp_owners,
+                             "Total Activated Agents": self.count_activated_agents},
+            agent_reporters={"HP owner": "hp_owner",
+                             "Recommendations": "recommendations",
+                             "Renovation intention": "renovation_intention",
+                             "Position": lambda a: a.pos, 
+                             "Area Type": "area_type", 
+                             "Age boiler": "boiler_age"}
         )
         self.running = True  # Indicates if the model is running
         self.datacollector.collect(self)
+
+    def count_hp_owners(self):
+        return sum(1 for agent in self.agents if agent.hp_owner) # Count HP owners 
+
+    def count_activated_agents(self):
+        return sum(1 for agent in self.agents if agent.active)  
 
     def create_urban_areas(self):
         # Define urban area popolation percentages based on CBS data
@@ -101,14 +113,14 @@ class UrbanModel(Model):
         if possible_cells:
             cell = random.choice(possible_cells)
             self.grid.place_agent(agent, cell)
-
+            
     def create_proximity_network(self, rewiring_prob=0.1):
         for agent in self.agents:
             self.network.add_node(agent)
         for agent in self.agents:
             distances = []
             for other_agent in self.agents:
-                if agent != other_agent:
+                if agent.pos is not None and other_agent.pos is not None:
                     dist = math.sqrt((agent.pos[0] - other_agent.pos[0]) ** 2 + (agent.pos[1] - other_agent.pos[1]) ** 2)
                     distances.append((dist, other_agent))
             distances.sort(key=lambda x: x[0])
@@ -122,6 +134,7 @@ class UrbanModel(Model):
                 else:
                     self.network.add_edge(agent, neighbor)
         return self.network
+    
     def step(self):
         self.agents.shuffle_do("step")
         self.datacollector.collect(self)
