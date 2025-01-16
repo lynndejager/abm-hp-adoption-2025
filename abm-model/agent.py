@@ -169,7 +169,7 @@ class NonHpOwnerAgent(HouseholdAgent):
         return random.randint(0, 25)  # Random value between 0 and 25
     
     def check_triggers(self): # still to be added: network includes HP owner/received recommendation as trigger
-        if self.match_boiler_age() > 15 or self.match_renovation_intention() == 1:
+        if self.match_boiler_age() > 15 or self.match_renovation_intention() == 1 or self.recommendations > 0:
             if not self.match_annoyance_noise_from_neighbor():
                 self.active = True
     
