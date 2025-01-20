@@ -10,15 +10,15 @@ class HouseholdAgent(Agent):
         self.age = age
         self.hp_owner = self.determine_hp_owner()  # Assign ownership at initialization
         self.recommendations = 0
+        self.renovation = None
         self.active = False
         if self.hp_owner:
             self.noise_annoyance_weight = 3.0
             self.technical_failures_weight = 2.0
             self.performance_below_expectance_weight = 2.0
+            self.is_new_hp_owner = True
         else:
             self.boiler_age = self.initialize_boiler_age()
-            self.renovation_intention = random.random() < 0.02
-            self.renovation_intention_steps = 0
             self.renovation_cooldown_steps = 0
         self.attributes = self.initialize_attributes()
         
@@ -71,7 +71,7 @@ class HouseholdAgent(Agent):
                 "lack_of_affordability": self.match_lack_of_affordability(),
                 "perception_of_technical_maturity": self.match_technical_maturity(),
                 "need_of_new_system": self.match_need_of_new_system(),
-                "renovation_intention":  random.random() < 0.02,
+                "renovation":  self.renovate(),
                 "annoyance_noise_from_neighbor": random.random() < 0.02,
                 "boiler_age": self.boiler_age,
             }
@@ -129,47 +129,60 @@ class HouseholdAgent(Agent):
     def make_recommendation(self):
         '''Need to reevaluate the method to make recommendations to neighbors. 
         The current implementation assumes that all agents that did not have a bad experience 
-        would recommend the HP to their neighbors. More complex models could be implemented.
+        would recommend the HP to their neighbors.
+        Only new hp owners can make recommendations, this ensures that the recommendation is only made once.
         '''
-        if self.hp_owner:
+        if self.hp_owner & self.is_new_hp_owner:
             total_impact = sum(self.attributes.values())
             threshold = 0
             if total_impact <= threshold and hasattr(self.model, "network"):
                 for neighbor in self.model.network.neighbors(self):
                     if not neighbor.hp_owner:
                         neighbor.receive_recommendation()
+            self.is_new_hp_owner = False
 
     def receive_recommendation(self):
         """Need to reevaluate the method to receive recommendations from neighbors. 
-        The step is every two weeks so this should be less frequent. 
-        Maybe add a probability in the making recommendation method.
         Maybe reset after a while"""
         self.recommendations += 1
 
-
-    def update_renovation_intention(self):
-        """Update the renovation intention of the agent based on a probability of 2% per step. 
-        Proposal is to reevaluate the intention after a month (can be dropped), after a year of renovation 
-        the intention is dropped. For the next 10 years the intention is not considered."""
-        if not self.hp_owner:
-            if self.renovation_cooldown_steps > 0:
-                self.renovation_cooldown_steps -= 1
-                self.renovation_intention = False
+    def renovate(self):
+        """
+        Initialized renovation decision based on a probability of 1% per step.
+        """
+        if not self.hp_owner:  # Only update for non-HP owners
+            if random.random() < 0.01:  # 1% chance to trigger renovation
+                self.renovation = True
+                self.renovation_cooldown_steps = 15  # 15 years in steps
             else:
-                self.renovation_intention_steps += 1
-                part_steps = 2  # 1 month (2 steps, each step is 2 weeks)
-                tot_steps = 26  # 1 year
-                if self.renovation_intention_steps >= part_steps:
-                    self.renovation_intention = random.random() < 0.02
-                    self.attributes["renovation_intention"] = self.renovation_intention
-                    if self.renovation_intention_steps >= tot_steps:
-                        self.renovation_intention = False
-                        self.renovation_intention_steps = 0  # Reset the counter
-                        self.renovation_cooldown_steps = 26 * 10  # 10 years cooldown
-                    self.attributes["renovation_intention"] = self.renovation_intention
+                self.renovation = False
+        else:   
+            self.renovation = None
+        
+
+
+    def update_renovation(self):
+        """
+        Update the renovation decision of the agent. After a year, the renovation is dropped. 
+        For the next 15 years, renovation is not considered.
+        """
+        if not self.hp_owner:  # Only update for non-HP owners
+            if self.renovation_cooldown_steps > 0:
+                # If in cooldown period, reduce the cooldown and reset renovation 
+                self.renovation_cooldown_steps -= 1
+                self.renovation = False
+            else:
+                # If not in cooldown, probabilistically determine renovation 
+                if random.random() < 0.01:  # 1% chance to trigger renovation 
+                    self.renovation = True
+                    self.renovation_cooldown_steps = 15  # 15 years in steps
+                else:
+                    self.renovation = False
+        self.attributes["renovation"] = self.renovation
+
 
     def check_triggers(self):
-        if self.attributes["boiler_age"] > 20 or self.attributes["renovation_intention"] == 1 or self.recommendations > 2:
+        if self.attributes["boiler_age"] > 20 or self.attributes["renovation"] == 1 or self.recommendations > 2:
             if not self.attributes["annoyance_noise_from_neighbor"]:
                 self.active = True
 
@@ -191,14 +204,15 @@ class HouseholdAgent(Agent):
             adoption_prob = 1 / (1 + math.exp(-weighted_sum))
             if adoption_prob > 0.5:
                 self.hp_owner = True
+                self.is_new_hp_owner = True
 
     def step(self):   
         if self.hp_owner:
             self.make_recommendation()
             self.boiler_age = None
-            self.renovation_intention = None
+            self.renovation = None
         else:
-            self.boiler_age += 1 / 26
-            self.update_renovation_intention()
+            self.boiler_age += 1
+            self.update_renovation()
             self.check_triggers()
             self.prob_adoption()
