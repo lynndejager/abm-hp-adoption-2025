@@ -15,7 +15,9 @@ class HouseholdAgent(Agent):
             self.noise_annoyance_weight = 3.0
             self.technical_failures_weight = 2.0
             self.performance_below_expectance_weight = 2.0
-        else:
+            self.has_recommended = False
+            self.is_new_hp_owner = True  # Initialize the flag based on initial ownership
+        else: 
             self.boiler_age = self.initialize_boiler_age()
             self.renovation_intention = random.random() < 0.02
             self.renovation_intention_steps = 0
@@ -131,13 +133,15 @@ class HouseholdAgent(Agent):
         The current implementation assumes that all agents that did not have a bad experience 
         would recommend the HP to their neighbors. More complex models could be implemented.
         '''
-        if self.hp_owner:
+        if self.hp_owner and self.is_new_hp_owner and not self.has_recommended:
             total_impact = sum(self.attributes.values())
             threshold = 0
             if total_impact <= threshold and hasattr(self.model, "network"):
                 for neighbor in self.model.network.neighbors(self):
                     if not neighbor.hp_owner:
                         neighbor.receive_recommendation()
+                self.has_recommended = True  # Set the flag to True after making a recommendation
+                self.is_new_hp_owner = False  # Reset the new hp owner flag after the first recommendation
 
     def receive_recommendation(self):
         """Need to reevaluate the method to receive recommendations from neighbors. 
@@ -191,9 +195,12 @@ class HouseholdAgent(Agent):
             adoption_prob = 1 / (1 + math.exp(-weighted_sum))
             if adoption_prob > 0.5:
                 self.hp_owner = True
+                self.is_new_hp_owner = True  # Set the new hp owner flag when an agent adopts the HP
+                self.has_recommended = False  # Initialize the has_recommended flag
 
     def step(self):   
         if self.hp_owner:
+            self.has_recommended = False  # Reset the flag at the beginning of each step for hp_owner agents
             self.make_recommendation()
             self.boiler_age = None
             self.renovation_intention = None
