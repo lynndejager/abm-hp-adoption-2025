@@ -40,7 +40,7 @@ class UrbanModel(Model):
                              "Total Activated Agents": self.count_activated_agents},
             agent_reporters={"HP owner": "hp_owner",
                              "Recommendations": "recommendations",
-                             "Renovation intention": "renovation_intention",
+                             "Renovation": "renovation",
                              "Position": lambda a: a.pos, 
                              "Area Type": "area_type", 
                              "Age boiler": "boiler_age"}
