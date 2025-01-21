@@ -4,10 +4,11 @@ import math
 
 
 class HouseholdAgent(Agent):
-    def __init__(self, model, area_type, age):
+    def __init__(self, model, area_type):
         super().__init__(model)
         self.area_type = area_type
-        self.age = age
+        self.construction_year = self.assign_construction_year()  # Assign construction year based on given percentages
+        self.age = 2025 - self.construction_year  # Calculate house age
         self.hp_owner = self.determine_hp_owner()  # Assign ownership at initialization
         self.recommendations = 0
         self.recommendation_expiry_steps = 0  # Initialize the recommendation expiry steps
@@ -23,10 +24,35 @@ class HouseholdAgent(Agent):
             self.renovation_cooldown_steps = 0
         self.attributes = self.initialize_attributes()
         
+    def assign_construction_year(self):
+        """Assign construction year based on given percentages."""
+        age_ranges = {
+            (1000, 1850): 0.0084,
+            (1850, 1905): 0.0347,
+            (1905, 1925): 0.0544,
+            (1925, 1945): 0.0846,
+            (1945, 1955): 0.0432,
+            (1955, 1965): 0.0952,
+            (1965, 1975): 0.1573,
+            (1975, 1985): 0.1411,
+            (1985, 1995): 0.1255,
+            (1995, 2005): 0.1020,
+            (2005, 2015): 0.0819,
+            (2015, 2024): 0.0717
+        }
+        cumulative_prob = 0
+        rand = random.random()
+        for (start_year, end_year), prob in age_ranges.items():
+            cumulative_prob += prob
+            if rand < cumulative_prob:
+                return random.randint(start_year, end_year)
+        # This point should never be reached if the probabilities sum to 1
+        raise ValueError("The probabilities do not sum to 1.")
+
     def initialize_boiler_age(self):
-        """ This method assigns the boiler_age based on the house age, 
+        """ This method assigns the boiler_age based on the construction year, 
         assuming a new boiler is installed every 15 years.
-        Should be reevaluated to consider the house age distribution.
+        Should be reevaluated to consider the construction year distribution.
         Also, we could add the age of the HP system in the future. 
         Transform to age of heating system. 
         Last thing to consider is to add an age after which the boiler needs to be replaced 
@@ -209,7 +235,8 @@ class HouseholdAgent(Agent):
                 self.hp_owner = True
                 self.is_new_hp_owner = True
 
-    def step(self):   
+    def step(self):  
+        self.age += 1 
         if self.hp_owner:
             self.has_recommended = False  # Reset the flag at the beginning of each step for hp_owner agents
             self.make_recommendation()
