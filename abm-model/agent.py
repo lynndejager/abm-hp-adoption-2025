@@ -11,19 +11,26 @@ class HouseholdAgent(Agent):
         self.age = 2025 - self.construction_year  # Calculate house age
         self.hp_owner = self.determine_hp_owner()  # Assign ownership at initialization
         self.recommendations = 0
-        self.recommendation_expiry_steps = 0  # Initialize the recommendation expiry steps
+        # self.recommendation_expiry_steps = 0  # Initialize the recommendation expiry steps
         self.renovation = None
         self.active = False
+        self.num_connections = 0  # Initialize the number of connections
+        self.made_recommendation = False  # Track if the agent made a recommendation
+        self.received_recommendation = False  # Track if the agent received a recommendation
         if self.hp_owner:
             self.noise_annoyance_weight = 3.0
             self.technical_failures_weight = 2.0
             self.performance_below_expectance_weight = 2.0
             self.is_new_hp_owner = True
+            self.boiler_age = None
         else:
             self.boiler_age = self.initialize_boiler_age()
             self.renovation_cooldown_steps = 0
         self.attributes = self.initialize_attributes()
         
+        # Check if the agent should be active
+        self.check_initial_activation()
+
     def assign_construction_year(self):
         """Assign construction year based on given percentages."""
         age_ranges = {
@@ -53,10 +60,7 @@ class HouseholdAgent(Agent):
         """ This method assigns the boiler_age based on the construction year, 
         assuming a new boiler is installed every 15 years.
         Should be reevaluated to consider the construction year distribution.
-        Also, we could add the age of the HP system in the future. 
         Transform to age of heating system. 
-        Last thing to consider is to add an age after which the boiler needs to be replaced 
-        and is replaced with another boiler if HP not adopted. 
         """	 
         if self.hp_owner:
             return None
@@ -161,10 +165,11 @@ class HouseholdAgent(Agent):
         if self.hp_owner and self.is_new_hp_owner:
             weighted_sum_hp_annoyances = sum(self.attributes.values())
             threshold = 0
-            neighbor_recommendation_rate = 0.5  # Set the probability of making a recommendation to a neighbor
-            make_recommendation_probability = 0.5  # Set the probability of making a recommendation
+            neighbor_recommendation_rate = 1 # Set the probability of making a recommendation to a neighbor
+            make_recommendation_probability = 1 # Set the probability of making a recommendation
 
             if weighted_sum_hp_annoyances <= threshold and random.random() < make_recommendation_probability and hasattr(self.model, "network"):
+                self.made_recommendation = True
                 for neighbor in self.model.network.neighbors(self):
                     if not neighbor.hp_owner and random.random() < neighbor_recommendation_rate:
                         neighbor.receive_recommendation()
@@ -175,7 +180,8 @@ class HouseholdAgent(Agent):
         Recommendations expire after 3 years (3 steps).
         """
         self.recommendations += 1
-        self.recommendation_expiry_steps = 3  # Set the expiry steps to 3 years
+        # self.recommendation_expiry_steps = 3  # Set the expiry steps to 3 years
+        self.received_recommendation = True
 
     def renovate(self):
         """
@@ -209,8 +215,12 @@ class HouseholdAgent(Agent):
                     self.renovation = False
         self.attributes["renovation"] = self.renovation
 
+    def check_initial_activation(self):
+        if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True:
+            self.active = True
+
     def check_triggers(self):
-        if self.attributes["boiler_age"] > 12 or self.attributes["renovation"] == 1 or self.recommendations > 2:
+        if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True or self.recommendations > 2:
             if not self.attributes["annoyance_noise_from_neighbor"]:
                 self.active = True
 
@@ -230,8 +240,8 @@ class HouseholdAgent(Agent):
             }
             weighted_sum = sum(weights[attr] * self.attributes[attr] for attr in weights)
             adoption_intention = 1 / (1 + math.exp(-weighted_sum))
-            intention_to_behavior_gap = 0.3  # Only 30% of intentions turn into actual adoption
-            if adoption_intention > 0.8 and random.random() < intention_to_behavior_gap:
+            intention_to_behavior_gap = 0.28  # Only 30% of intentions turn into actual adoption. Value derived from meta-analysis by Sheeran (2002).
+            if adoption_intention > 0.8 and random.random() < intention_to_behavior_gap: 
                 self.hp_owner = True
                 self.is_new_hp_owner = True
 
@@ -247,10 +257,10 @@ class HouseholdAgent(Agent):
             self.update_renovation()
             self.check_triggers()
             self.prob_adoption()
-            if self.recommendation_expiry_steps > 0:
-                self.recommendation_expiry_steps -= 1  # Decrease the expiry steps
-                if self.recommendation_expiry_steps == 0:
-                    self.recommendations = 0  # Reset recommendations if expired
+            # if self.recommendation_expiry_steps > 0:
+            #     self.recommendation_expiry_steps -= 1  # Decrease the expiry steps
+            #     if self.recommendation_expiry_steps == 0:
+            #         self.recommendations = 0  # Reset recommendations if expired
             if self.boiler_age > 15 and not self.hp_owner: # If the boiler age exceeds 15 but no heat pump was adopted, a new boiler is adopted and thus the boiler age becomes 0 and the agent is inactive again
                 self.boiler_age = 0  # Reset boiler age
                 self.active = False  # Deactivate the agent
