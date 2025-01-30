@@ -35,7 +35,7 @@ class UrbanModel(Model):
         self.create_proximity_network()
 
         # Initialize annoyance noise from neighbor before the first step
-        # self.initialize_annoyance_noise()
+        self.initialize_annoyance_noise()
 
         # Set up data collection
         self.datacollector = DataCollector(
@@ -146,34 +146,34 @@ class UrbanModel(Model):
                     self.network.add_edge(agent, neighbor)
         return self.network
 
-    # def initialize_annoyance_noise(self):
-    #     hp_owners = [agent for agent in self.agents if agent.hp_owner]
-    #     non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
+    def initialize_annoyance_noise(self):
+        hp_owners = [agent for agent in self.agents if agent.hp_owner]
+        non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
 
-    #     # Step 1: Calculate initial annoyance percentage (2%)
-    #     initial_annoyance_percentage = 0.02
+        # Step 1: Calculate initial annoyance percentage (2%)
+        initial_annoyance_percentage = 0.02
 
-    #     # Step 2: Determine number of annoyed non-HP owners
-    #     num_annoyed = math.ceil(initial_annoyance_percentage * len(non_hp_owners))
+        # Step 2: Determine number of annoyed non-HP owners
+        num_annoyed = math.ceil(initial_annoyance_percentage * len(non_hp_owners))
 
-    #     # Step 3: Calculate distances between HP and non-HP owners
-    #     distances = []
-    #     for hp_owner in hp_owners:
-    #         for non_hp_owner in non_hp_owners:
-    #             if hp_owner.pos is not None and non_hp_owner.pos is not None:
-    #                 dist = math.sqrt((hp_owner.pos[0] - non_hp_owner.pos[0]) ** 2 + (hp_owner.pos[1] - non_hp_owner.pos[1]) ** 2)
-    #                 distances.append((dist, non_hp_owner))
+        # Step 3: Calculate distances between HP and non-HP owners
+        distances = []
+        for hp_owner in hp_owners:
+            for non_hp_owner in non_hp_owners:
+                if hp_owner.pos is not None and non_hp_owner.pos is not None:
+                    dist = math.sqrt((hp_owner.pos[0] - non_hp_owner.pos[0]) ** 2 + (hp_owner.pos[1] - non_hp_owner.pos[1]) ** 2)
+                    distances.append((dist, non_hp_owner))
 
-    #     # Step 4: Sort distances and annoy the closest non-HP owners
-    #     distances.sort(key=lambda x: x[0])
-    #     for _, non_hp_owner in distances[:num_annoyed]:
-    #         non_hp_owner.attributes["annoyance_noise_from_neighbor"] = True
+        # Step 4: Sort distances and annoy the closest non-HP owners
+        distances.sort(key=lambda x: x[0])
+        for _, non_hp_owner in distances[:num_annoyed]:
+            non_hp_owner.annoyance_noise_from_neighbor = True
     
     def step(self):
         for agent in self.agents:
             agent.made_recommendation = False
             agent.received_recommendation = False
-            agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute
+            # agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute
 
         hp_owners = [agent for agent in self.agents if agent.hp_owner]
         non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
