@@ -8,7 +8,7 @@ import math
 import matplotlib.pyplot as plt
 
 class UrbanModel(Model):
-    def __init__(self, num_agents, seed=34):
+    def __init__(self, num_agents, seed=25):
         super().__init__()
         self.num_agents = num_agents
         random.seed(seed)  # Set the seed for reproducibility
@@ -42,7 +42,8 @@ class UrbanModel(Model):
             model_reporters={"Total HP Owners": self.count_hp_owners,
                              "Total Activated Agents": self.count_activated_agents},
             agent_reporters={"HP owner": "hp_owner",
-                             "Recommendations": "recommendations",
+                             "Positive Recommendations": "positive_recommendations",
+                             "Negative Recommendations": "negative_recommendations",
                              "Renovation": "renovation",
                              "Position": lambda a: a.pos, 
                              "Area Type": "area_type", 
@@ -50,8 +51,10 @@ class UrbanModel(Model):
                              "House age": "age",
                              "Num Connections": "num_connections",
                              "Active": "active",
-                             "Made Recommendation": "made_recommendation",
-                             "Received Recommendation": "received_recommendation",
+                             "Made Positive Recommendation": "made_positive_recommendation",
+                             "Received Positive Recommendation": "received_positive_recommendation",
+                             "Made Negative Recommendation": "made_negative_recommendation",
+                             "Received Negative Recommendation": "received_negative_recommendation",
                              "Annoyance Noise from Neighbor": "annoyance_noise_from_neighbor"}
         )
         self.running = True  # Indicates if the model is running
@@ -171,8 +174,10 @@ class UrbanModel(Model):
     
     def step(self):
         for agent in self.agents:
-            agent.made_recommendation = False
-            agent.received_recommendation = False
+            agent.made_positive_recommendation = False
+            agent.received_positive_recommendation = False
+            agent.made_negative_recommendation = False
+            agent.received_negative_recommendation = False
             # agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute
 
         hp_owners = [agent for agent in self.agents if agent.hp_owner]
