@@ -8,7 +8,7 @@ import math
 import matplotlib.pyplot as plt
 
 class UrbanModel(Model):
-    def __init__(self, num_agents, seed=25):
+    def __init__(self, num_agents, seed=9):
         super().__init__()
         self.num_agents = num_agents
         random.seed(seed)  # Set the seed for reproducibility
@@ -150,6 +150,8 @@ class UrbanModel(Model):
         return self.network
 
     def initialize_annoyance_noise(self):
+        # self.agents.annoyance_noise_from_neighbor = False  # Initialize annoyance attribute for all agents
+
         hp_owners = [agent for agent in self.agents if agent.hp_owner]
         non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
 
@@ -210,9 +212,9 @@ class UrbanModel(Model):
 
         self.agents.shuffle_do("step")
 
-        for agent in self.agents:
-            if not agent.hp_owner:
-                agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute for non-HP owners after step function to prevent interference
+        # for agent in self.agents:
+        #     if not agent.hp_owner:
+        #         agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute for non-HP owners after step function to prevent interference
 
         self.datacollector.collect(self)
 
