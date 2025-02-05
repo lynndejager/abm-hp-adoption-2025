@@ -15,6 +15,7 @@ class HouseholdAgent(Agent):
         self.renovation = None
         self.active = False
         self.ready_for_adoption = False  # Initialize the ready_for_adoption flag
+        self.annoyance_noise_from_neighbor = False
         self.num_connections = 0  # Initialize the number of connections
         self.made_positive_recommendation = False  # Track if the agent made a positive recommendation
         self.received_positive_recommendation = False  # Track if the agent received a positive recommendation
@@ -244,19 +245,11 @@ class HouseholdAgent(Agent):
         self.attributes["renovation"] = self.renovation
 
     def check_initial_activation(self):
-        if self.attributes.get("annoyance_noise_from_neighbor", False):
-            self.active = False
-            return
-        
         if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True:
             self.active = True
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
     def check_triggers(self):
-        if self.attributes["annoyance_noise_from_neighbor"]:
-            self.active = False
-            return
-        
         if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True or self.total_received_recommendations > 2:
             self.active = True
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
@@ -309,34 +302,34 @@ class HouseholdAgent(Agent):
         if self.attributes.get("annoyance_noise_from_neighbor", False):
             self.active = False
             self.ready_for_adoption = False
-            return
-
-        if self.hp_owner:
+        
+        else:
+            if self.hp_owner:
         # Determine if the agent became an HP owner this step
-            if self.is_new_hp_owner:  # Only true if they became HP owner in this step
-                self.make_positive_recommendation()
+                if self.is_new_hp_owner:  # Only true if they became HP owner in this step
+                    self.make_positive_recommendation()
             # Reset `is_new_hp_owner` so they can't recommend in future steps
-            self.is_new_hp_owner = False
+                self.is_new_hp_owner = False
 
             # self.boiler_age = None
             # self.attributes["boiler_age"] = None # fix potential stale attributes
             # self.renovation = None
         
-        else: 
-            self.boiler_age += 1
-            self.update_renovation()
-            self.check_triggers()
-            self.prob_adoption()  # This can turn the agent into a new HP owner
+            else: 
+                self.boiler_age += 1
+                self.update_renovation()
+                self.check_triggers()
+                # self.prob_adoption()  # This can turn the agent into a new HP owner
         # When an agent becomes a new HP owner, mark it as such for the next step
-            if self.hp_owner and not self.is_new_hp_owner:
-                self.is_new_hp_owner = True
+                if self.hp_owner and not self.is_new_hp_owner:
+                    self.is_new_hp_owner = True
 
-        self.adopt_heat_pump()  # This will only change the agent if it is ready for adoption and not already an HP owner
+                self.adopt_heat_pump()  # This will only change the agent if it is ready for adoption and not already an HP owner
 
         # If boiler age exceeds 15 and agent hasn’t adopted an HP, reset boiler
-        if self.boiler_age is not None and self.boiler_age > 15 and not self.hp_owner:
-            self.boiler_age = 0
-            self.active = False
+            if self.boiler_age is not None and self.boiler_age > 15 and not self.hp_owner:
+                self.boiler_age = 0
+                self.active = False
         
         
 
