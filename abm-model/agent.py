@@ -10,11 +10,11 @@ class HouseholdAgent(Agent):
         self.construction_year = self.assign_construction_year()  # Assign construction year based on given percentages
         self.age = 2025 - self.construction_year  # Calculate house age
         self.hp_owner = self.determine_hp_owner()  # Assign ownership at initialization
-        self.positive_recommendations = 0
-        self.negative_recommendations = 0
+        self.total_received_recommendations = 0
         self.recommendation_expiry_steps = 0  # Initialize the recommendation expiry steps
         self.renovation = None
         self.active = False
+        self.ready_for_adoption = False  # Initialize the ready_for_adoption flag
         self.num_connections = 0  # Initialize the number of connections
         self.made_positive_recommendation = False  # Track if the agent made a positive recommendation
         self.received_positive_recommendation = False  # Track if the agent received a positive recommendation
@@ -200,7 +200,7 @@ class HouseholdAgent(Agent):
         """Receive positive recommendations from neighbors. 
         Positive recommendations expire after 3 years (3 steps).
         """
-        self.positive_recommendations += 1
+        self.total_received_recommendations += 1
         self.recommendation_expiry_steps = 3  # Set the expiry steps to 3 years
         self.received_positive_recommendation = True
 
@@ -208,7 +208,7 @@ class HouseholdAgent(Agent):
         """Receive negative recommendations from neighbors. 
         Deduct 2 from the total recommendation count.
         """
-        self.positive_recommendations -= 2
+        self.total_received_recommendations -= 2
         self.received_negative_recommendation = True
 
     def renovate(self):
@@ -244,15 +244,25 @@ class HouseholdAgent(Agent):
         self.attributes["renovation"] = self.renovation
 
     def check_initial_activation(self):
+        if self.attributes.get("annoyance_noise_from_neighbor", False):
+            self.active = False
+            return
+        
         if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True:
             self.active = True
+            # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
     def check_triggers(self):
-        if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True or self.positive_recommendations > 2:
-            if not self.attributes["annoyance_noise_from_neighbor"]:
-                self.active = True
+        if self.attributes["annoyance_noise_from_neighbor"]:
+            self.active = False
+            return
+        
+        if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True or self.total_received_recommendations > 2:
+            self.active = True
+            # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
     def prob_adoption(self):
+        # if self.ready_for_adoption and self.active and not self.hp_owner:
         if self.active and not self.hp_owner:
             weights = {
                 "attitude": 0.527,
@@ -270,11 +280,36 @@ class HouseholdAgent(Agent):
             adoption_intention = 1 / (1 + math.exp(-weighted_sum))
             intention_to_behavior_gap = 0.28  # Only 30% of intentions turn into actual adoption. Value derived from meta-analysis by Sheeran (2002).
             if adoption_intention > 0.8 and random.random() < intention_to_behavior_gap: 
-                self.hp_owner = True
-                self.is_new_hp_owner = True
-    
+                # self.hp_owner = True
+                # self.is_new_hp_owner = True
+                self.boiler_age = None
+                self.attributes["boiler_age"] = None # fix potential stale attributes
+                self.renovation = None
+                # self.ready_for_adoption = False  # Reset the ready_for_adoption flag
+                self.ready_for_adoption = True
+
+    def adopt_heat_pump(self):
+    # Check if the agent is ready for adoption and not already an HP owner
+        if self.ready_for_adoption and not self.hp_owner:
+        # Mark agent as a new heat pump owner
+            self.hp_owner = True
+            self.is_new_hp_owner = True  # This flags that the agent just became a HP owner
+
+        # Reset boiler age and any attributes related to the old system
+            self.boiler_age = None
+            self.attributes["boiler_age"] = None  # Fix potential stale attributes
+        
+        # Reset renovation and any associated attributes
+            self.renovation = None
+            self.ready_for_adoption = False  # Reset the flag after adoption
+
     def step(self):
         self.age += 1 
+
+        if self.attributes.get("annoyance_noise_from_neighbor", False):
+            self.active = False
+            self.ready_for_adoption = False
+            return
 
         if self.hp_owner:
         # Determine if the agent became an HP owner this step
@@ -283,8 +318,9 @@ class HouseholdAgent(Agent):
             # Reset `is_new_hp_owner` so they can't recommend in future steps
             self.is_new_hp_owner = False
 
-            self.boiler_age = None
-            self.renovation = None
+            # self.boiler_age = None
+            # self.attributes["boiler_age"] = None # fix potential stale attributes
+            # self.renovation = None
         
         else: 
             self.boiler_age += 1
@@ -295,10 +331,14 @@ class HouseholdAgent(Agent):
             if self.hp_owner and not self.is_new_hp_owner:
                 self.is_new_hp_owner = True
 
+        self.adopt_heat_pump()  # This will only change the agent if it is ready for adoption and not already an HP owner
+
         # If boiler age exceeds 15 and agent hasn’t adopted an HP, reset boiler
-            if self.boiler_age > 15 and not self.hp_owner:
-                self.boiler_age = 0
-                self.active = False
+        if self.boiler_age is not None and self.boiler_age > 15 and not self.hp_owner:
+            self.boiler_age = 0
+            self.active = False
+        
+        
 
     # def step(self):  
     #     self.age += 1 

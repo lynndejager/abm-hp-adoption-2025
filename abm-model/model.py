@@ -42,8 +42,7 @@ class UrbanModel(Model):
             model_reporters={"Total HP Owners": self.count_hp_owners,
                              "Total Activated Agents": self.count_activated_agents},
             agent_reporters={"HP owner": "hp_owner",
-                             "Positive Recommendations": "positive_recommendations",
-                             "Negative Recommendations": "negative_recommendations",
+                             "Total received recommendations": "total_received_recommendations",
                              "Renovation": "renovation",
                              "Position": lambda a: a.pos, 
                              "Area Type": "area_type", 
@@ -55,7 +54,8 @@ class UrbanModel(Model):
                              "Received Positive Recommendation": "received_positive_recommendation",
                              "Made Negative Recommendation": "made_negative_recommendation",
                              "Received Negative Recommendation": "received_negative_recommendation",
-                             "Annoyance Noise from Neighbor": "annoyance_noise_from_neighbor"}
+                             "Annoyance Noise from Neighbor": "annoyance_noise_from_neighbor",
+                             "Ready for Adoption": "ready_for_adoption"}
         )
         self.running = True  # Indicates if the model is running
         self.datacollector.collect(self)
@@ -178,7 +178,8 @@ class UrbanModel(Model):
             agent.received_positive_recommendation = False
             agent.made_negative_recommendation = False
             agent.received_negative_recommendation = False
-            # agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute
+            # if not agent.hp_owner:
+            #     agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute for non-HP owners
 
         hp_owners = [agent for agent in self.agents if agent.hp_owner]
         non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
@@ -208,6 +209,11 @@ class UrbanModel(Model):
             non_hp_owner.annoyance_noise_from_neighbor = True
 
         self.agents.shuffle_do("step")
+
+        for agent in self.agents:
+            if not agent.hp_owner:
+                agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute for non-HP owners after step function to prevent interference
+
         self.datacollector.collect(self)
 
     def visualize_network(self):
