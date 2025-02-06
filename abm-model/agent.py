@@ -255,7 +255,6 @@ class HouseholdAgent(Agent):
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
     def prob_adoption(self):
-        # if self.ready_for_adoption and self.active and not self.hp_owner:
         if self.active and not self.hp_owner:
             weights = {
                 "attitude": 0.527,
@@ -273,13 +272,13 @@ class HouseholdAgent(Agent):
             adoption_intention = 1 / (1 + math.exp(-weighted_sum))
             intention_to_behavior_gap = 0.28  # Only 30% of intentions turn into actual adoption. Value derived from meta-analysis by Sheeran (2002).
             if adoption_intention > 0.8 and random.random() < intention_to_behavior_gap: 
+                self.ready_for_adoption = True
                 # self.hp_owner = True
                 # self.is_new_hp_owner = True
                 self.boiler_age = None
                 self.attributes["boiler_age"] = None # fix potential stale attributes
                 self.renovation = None
                 # self.ready_for_adoption = False  # Reset the ready_for_adoption flag
-                self.ready_for_adoption = True
 
     def adopt_heat_pump(self):
     # Check if the agent is ready for adoption and not already an HP owner
@@ -294,14 +293,14 @@ class HouseholdAgent(Agent):
         
         # Reset renovation and any associated attributes
             self.renovation = None
-            self.ready_for_adoption = False  # Reset the flag after adoption
+            # self.ready_for_adoption = False  # Reset the flag after adoption
 
     def step(self):
         self.age += 1 
 
         if self.attributes.get("annoyance_noise_from_neighbor", False):
             self.active = False
-            self.ready_for_adoption = False
+            # self.ready_for_adoption = False
         
         else:
             if self.hp_owner:
@@ -316,23 +315,29 @@ class HouseholdAgent(Agent):
             # self.renovation = None
         
             else: 
+                if self.boiler_age is None:
+                    self.boiler_age = 0
                 self.boiler_age += 1
                 self.update_renovation()
                 self.check_triggers()
-                # self.prob_adoption()  # This can turn the agent into a new HP owner
-        # When an agent becomes a new HP owner, mark it as such for the next step
-                if self.hp_owner and not self.is_new_hp_owner:
-                    self.is_new_hp_owner = True
 
-                self.adopt_heat_pump()  # This will only change the agent if it is ready for adoption and not already an HP owner
+                if self.ready_for_adoption:
+                    self.adopt_heat_pump()
+                    self.ready_for_adoption = False  # Reset the flag after adoption
+
+                else:
+                    self.prob_adoption()  # This can turn the agent into a new HP owner
+        # When an agent becomes a new HP owner, mark it as such for the next step
+                # if self.hp_owner and not self.is_new_hp_owner:
+                #     self.is_new_hp_owner = True
+
+                # self.adopt_heat_pump()  # This will only change the agent if it is ready for adoption and not already an HP owner
 
         # If boiler age exceeds 15 and agent hasn’t adopted an HP, reset boiler
             if self.boiler_age is not None and self.boiler_age > 15 and not self.hp_owner:
                 self.boiler_age = 0
                 self.active = False
-        
-        
-
+                
     # def step(self):  
     #     self.age += 1 
     #     self.is_new_hp_owner = False  # Reset the flag at the beginning of each step
