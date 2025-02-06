@@ -8,9 +8,10 @@ import math
 import matplotlib.pyplot as plt
 
 class UrbanModel(Model):
-    def __init__(self, num_agents):
+    def __init__(self, num_agents, seed=9):
         super().__init__()
         self.num_agents = num_agents
+        random.seed(seed)  # Set the seed for reproducibility
         self.urban_areas = self.create_urban_areas()
         self.grid_width, self.grid_height, self.area_cells = self.calculate_grid_size()
         self.grid = MultiGrid(self.grid_width, self.grid_height, torus=False)
@@ -20,30 +21,41 @@ class UrbanModel(Model):
 
         # Create and place agents
         for i in range(self.num_agents):
-            age = random.randint(0, 100)  # Example age assignment
-         # Randomly select an area type based on urban percentages 
-         # (treating the percentages as the relative likelihood of each area type being selected)
+            # Randomly select an area type based on urban percentages 
+            # (treating the percentages as the relative likelihood of each area type being selected)
             area_type = random.choices(
                 population=list(self.urban_areas.keys()),
                 weights=list(self.urban_areas.values()),
                 k=1)[0]
-            a = HouseholdAgent(self, area_type, age)
+            a = HouseholdAgent(self, area_type)
             self.agents.add(a)
             self.place_agent(a, area_type)
 
         # Create proximity-based small-world network
         self.create_proximity_network()
 
+        # Initialize annoyance noise from neighbor before the first step
+        self.initialize_annoyance_noise()
+
         # Set up data collection
         self.datacollector = DataCollector(
             model_reporters={"Total HP Owners": self.count_hp_owners,
                              "Total Activated Agents": self.count_activated_agents},
             agent_reporters={"HP owner": "hp_owner",
-                             "Recommendations": "recommendations",
+                             "Total received recommendations": "total_received_recommendations",
                              "Renovation": "renovation",
                              "Position": lambda a: a.pos, 
                              "Area Type": "area_type", 
-                             "Age boiler": "boiler_age"}
+                             "Age boiler": "boiler_age",
+                             "House age": "age",
+                             "Num Connections": "num_connections",
+                             "Active": "active",
+                             "Made Positive Recommendation": "made_positive_recommendation",
+                             "Received Positive Recommendation": "received_positive_recommendation",
+                             "Made Negative Recommendation": "made_negative_recommendation",
+                             "Received Negative Recommendation": "received_negative_recommendation",
+                             "Annoyance Noise from Neighbor": "annoyance_noise_from_neighbor",
+                             "Ready for Adoption": "ready_for_adoption"}
         )
         self.running = True  # Indicates if the model is running
         self.datacollector.collect(self)
@@ -124,7 +136,9 @@ class UrbanModel(Model):
                     dist = math.sqrt((agent.pos[0] - other_agent.pos[0]) ** 2 + (agent.pos[1] - other_agent.pos[1]) ** 2)
                     distances.append((dist, other_agent))
             distances.sort(key=lambda x: x[0])
-            for _, neighbor in distances[:10]:  # Connect to up to 10 nearest neighbors
+            num_connections = random.randint(6, 10)  # Varying number of connections between 6 and 10
+            agent.num_connections = num_connections  # Store the number of connections for the agent
+            for _, neighbor in distances[:num_connections]:
                 if random.random() < rewiring_prob:
                     # Rewire to a random agent
                     random_agent = random.choice(self.agents)
@@ -134,9 +148,74 @@ class UrbanModel(Model):
                 else:
                     self.network.add_edge(agent, neighbor)
         return self.network
+
+    def initialize_annoyance_noise(self):
+        # self.agents.annoyance_noise_from_neighbor = False  # Initialize annoyance attribute for all agents
+
+        hp_owners = [agent for agent in self.agents if agent.hp_owner]
+        non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
+
+        # Step 1: Calculate initial annoyance percentage (2%)
+        initial_annoyance_percentage = 0.02
+
+        # Step 2: Determine number of annoyed non-HP owners
+        num_annoyed = math.ceil(initial_annoyance_percentage * len(non_hp_owners))
+
+        # Step 3: Calculate distances between HP and non-HP owners
+        distances = []
+        for hp_owner in hp_owners:
+            for non_hp_owner in non_hp_owners:
+                if hp_owner.pos is not None and non_hp_owner.pos is not None:
+                    dist = math.sqrt((hp_owner.pos[0] - non_hp_owner.pos[0]) ** 2 + (hp_owner.pos[1] - non_hp_owner.pos[1]) ** 2)
+                    distances.append((dist, non_hp_owner))
+
+        # Step 4: Sort distances and annoy the closest non-HP owners
+        distances.sort(key=lambda x: x[0])
+        for _, non_hp_owner in distances[:num_annoyed]:
+            non_hp_owner.annoyance_noise_from_neighbor = True
     
     def step(self):
+        for agent in self.agents:
+            agent.made_positive_recommendation = False
+            agent.received_positive_recommendation = False
+            agent.made_negative_recommendation = False
+            agent.received_negative_recommendation = False
+            # if not agent.hp_owner:
+            #     agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute for non-HP owners
+
+        hp_owners = [agent for agent in self.agents if agent.hp_owner]
+        non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
+
+        # Step 1: Calculate dynamic annoyance percentage
+        base_annoyance = 0.02
+        k = 0.5  # Scaling factor for dynamic growth
+        max_annoyance = 0.5  # Optional cap for maximum annoyance percentage
+        hp_owner_ratio = len(hp_owners) / self.num_agents
+        annoyance_percentage = base_annoyance + k * hp_owner_ratio
+        annoyance_percentage = min(annoyance_percentage, max_annoyance)  # Optional cap
+
+        # Step 2: Determine number of annoyed non-HP owners
+        num_annoyed = math.ceil(annoyance_percentage * len(non_hp_owners))
+
+        # Step 3: Calculate distances between HP and non-HP owners
+        distances = []
+        for hp_owner in hp_owners:
+            for non_hp_owner in non_hp_owners:
+                if hp_owner.pos is not None and non_hp_owner.pos is not None:
+                    dist = math.sqrt((hp_owner.pos[0] - non_hp_owner.pos[0]) ** 2 + (hp_owner.pos[1] - non_hp_owner.pos[1]) ** 2)
+                    distances.append((dist, non_hp_owner))
+
+        # Step 4: Sort distances and annoy the closest non-HP owners
+        distances.sort(key=lambda x: x[0])
+        for _, non_hp_owner in distances[:num_annoyed]:
+            non_hp_owner.annoyance_noise_from_neighbor = True
+
         self.agents.shuffle_do("step")
+
+        # for agent in self.agents:
+        #     if not agent.hp_owner:
+        #         agent.annoyance_noise_from_neighbor = False  # Reset annoyance attribute for non-HP owners after step function to prevent interference
+
         self.datacollector.collect(self)
 
     def visualize_network(self):
