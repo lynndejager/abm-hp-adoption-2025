@@ -245,12 +245,16 @@ class HouseholdAgent(Agent):
         self.attributes["renovation"] = self.renovation
 
     def check_initial_activation(self):
-        if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True:
+        if self.annoyance_noise_from_neighbor:
+            self.active = False
+        elif (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True:
             self.active = True
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
     def check_triggers(self):
-        if (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True or self.total_received_recommendations > 2:
+        if self.annoyance_noise_from_neighbor:
+            self.active = False
+        elif (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True or self.total_received_recommendations > 2:
             self.active = True
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
