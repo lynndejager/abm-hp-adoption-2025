@@ -8,7 +8,7 @@ import math
 import matplotlib.pyplot as plt
 
 class UrbanModel(Model):
-    def __init__(self, num_agents, seed=9):
+    def __init__(self, num_agents, seed=7):
         super().__init__()
         self.num_agents = num_agents
         random.seed(seed)  # Set the seed for reproducibility

@@ -3,7 +3,7 @@ from model import UrbanModel
 if __name__ == "__main__":
     num_agents = 100
     num_steps = 20
-    model = UrbanModel(num_agents, seed=9)
+    model = UrbanModel(num_agents, seed=7)
     
     for i in range(num_steps):
         model.step()
