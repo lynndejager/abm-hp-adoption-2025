@@ -67,7 +67,12 @@ class HouseholdAgent(Agent):
         if self.hp_owner:
             return None
         else:
-            return self.age % 15
+            if self.construction_year < 1965:
+                # Assume boiler installed between 1965 and 1975
+                installation_year = random.randint(1965, 1975)
+            else:
+                installation_year = self.construction_year
+            return (2025 - installation_year) % 15
 
     def determine_hp_owner(self):
         hp_probabilities = {
