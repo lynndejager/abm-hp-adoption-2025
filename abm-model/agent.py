@@ -1,6 +1,7 @@
 from mesa import Agent
 import random
 import math
+import numpy as np
 
 
 class HouseholdAgent(Agent):
@@ -60,10 +61,8 @@ class HouseholdAgent(Agent):
 
     def initialize_boiler_age(self):
         """ This method assigns the boiler_age based on the construction year, 
-        assuming a new boiler is installed every 15 years.
-        Should be reevaluated to consider the construction year distribution.
-        Transform to age of heating system. 
-        """	 
+        assuming a new boiler is installed using a Weibull distribution.
+        """
         if self.hp_owner:
             return None
         else:
@@ -72,7 +71,18 @@ class HouseholdAgent(Agent):
                 installation_year = random.randint(1965, 1975)
             else:
                 installation_year = self.construction_year
-            return (2025 - installation_year) % 15
+            current_year = 2025
+            boiler_age = current_year - installation_year
+
+            # Calculate the initial boiler age using Weibull distribution
+            weibull_scale = 28.5
+            weibull_shape = 2.39
+            replacement_age = np.random.weibull(weibull_shape) * weibull_scale
+            while boiler_age > replacement_age:
+                boiler_age -= replacement_age
+                replacement_age = np.random.weibull(weibull_shape) * weibull_scale
+
+            return round(boiler_age)
 
     def determine_hp_owner(self):
         hp_probabilities = {
@@ -264,7 +274,7 @@ class HouseholdAgent(Agent):
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
     def prob_adoption(self):
-        if self.active and not self.hp_owner:
+        if self.active and not self.hp_owner and self.boiler_age >= 7:
             weights = {
                 "attitude": 0.527,
                 "environmental_concern": 0.454,

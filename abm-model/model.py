@@ -46,6 +46,7 @@ class UrbanModel(Model):
                              "Renovation": "renovation",
                              "Position": lambda a: a.pos, 
                              "Area Type": "area_type", 
+                             "Construction year": "construction_year",
                              "Age boiler": "boiler_age",
                              "House age": "age",
                              "Num Connections": "num_connections",
