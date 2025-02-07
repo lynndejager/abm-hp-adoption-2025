@@ -325,7 +325,7 @@ class HouseholdAgent(Agent):
             if self.hp_owner:
         # Determine if the agent became an HP owner this step
                 if self.is_new_hp_owner:  # Only true if they became HP owner in this step
-                    self.make_positive_recommendation()
+                    self.make_positive_recommendation() # includes an else statement for negative recommendations
             # Reset `is_new_hp_owner` so they can't recommend in future steps
                 self.is_new_hp_owner = False
 
