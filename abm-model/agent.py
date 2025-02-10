@@ -26,8 +26,9 @@ class HouseholdAgent(Agent):
         if self.hp_owner:
             self.is_new_hp_owner = True
             self.boiler_age = None
+            self.replacement_age = None
         else:
-            self.boiler_age = self.initialize_boiler_age()
+            self.boiler_age, self.replacement_age = self.initialize_boiler_age()
             self.renovation_cooldown_steps = 0
         self.attributes = self.initialize_attributes()
         
@@ -55,16 +56,15 @@ class HouseholdAgent(Agent):
         for (start_year, end_year), prob in age_ranges.items():
             cumulative_prob += prob
             if rand < cumulative_prob:
-                return random.randint(start_year, end_year)
-        # This point should never be reached if the probabilities sum to 1
-        raise ValueError("The probabilities do not sum to 1.")
+                construction_year = random.randint(start_year, end_year)
+                return min(construction_year, 2025)  # Cap the construction year at 2025
 
     def initialize_boiler_age(self):
         """ This method assigns the boiler_age based on the construction year, 
         assuming a new boiler is installed using a Weibull distribution.
         """
         if self.hp_owner:
-            return None
+            return None, None
         else:
             if self.construction_year < 1965:
                 # Assume boiler installed between 1965 and 1975
@@ -78,11 +78,16 @@ class HouseholdAgent(Agent):
             weibull_scale = 28.5
             weibull_shape = 2.39
             replacement_age = np.random.weibull(weibull_shape) * weibull_scale
-            while boiler_age > replacement_age:
+
+            # Handle extreme boiler ages by simulating past replacements to adjust the age until it makes sense 
+            max_replacements = 10 # Prevent infinite loop
+            replacements = 0
+            while boiler_age > replacement_age and replacements < max_replacements:
                 boiler_age -= replacement_age
                 replacement_age = np.random.weibull(weibull_shape) * weibull_scale
+                replacements += 1
 
-            return round(boiler_age)
+            return max(round(boiler_age), 0), replacement_age  # Ensure boiler_age is not negative
 
     def determine_hp_owner(self):
         hp_probabilities = {
@@ -99,6 +104,12 @@ class HouseholdAgent(Agent):
             noise_annoyance = random.random() < 0.05
             technical_failures = random.random() < 0.24
             performance_below_expectance = random.random() < 0.3
+            # noise_annoyance = True
+            # technical_failures = True
+            # performance_below_expectance = True
+            # noise_annoyance = False
+            # technical_failures = False
+            # performance_below_expectance = False
 
             return {
                 "noise_annoyance": noise_annoyance,
@@ -120,6 +131,7 @@ class HouseholdAgent(Agent):
                 "renovation":  self.renovate(),
                 "annoyance_noise_from_neighbor": False,  # Initialize with False
                 "boiler_age": self.boiler_age,
+                "replacement_age": self.replacement_age,
             }
 
     def match_home_suitability(self):
@@ -262,14 +274,14 @@ class HouseholdAgent(Agent):
     def check_initial_activation(self):
         if self.annoyance_noise_from_neighbor:
             self.active = False
-        elif (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True:
+        elif (self.boiler_age is not None and self.boiler_age > 20) or self.renovation == True:
             self.active = True
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
     def check_triggers(self):
         if self.annoyance_noise_from_neighbor:
             self.active = False
-        elif (self.boiler_age is not None and self.boiler_age > 12) or self.renovation == True or self.total_received_recommendations > 2:
+        elif (self.boiler_age is not None and self.boiler_age > 20) or self.renovation == True or self.total_received_recommendations > 2:
             self.active = True
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 
@@ -313,6 +325,7 @@ class HouseholdAgent(Agent):
         # Reset renovation and any associated attributes
             self.renovation = None
             # self.ready_for_adoption = False  # Reset the flag after adoption
+            self.active = False  # Deactivate the agent after adoption
 
     def step(self):
         self.age += 1 
@@ -346,16 +359,18 @@ class HouseholdAgent(Agent):
 
                 else:
                     self.prob_adoption()  # This can turn the agent into a new HP owner
-        # When an agent becomes a new HP owner, mark it as such for the next step
-                # if self.hp_owner and not self.is_new_hp_owner:
-                #     self.is_new_hp_owner = True
 
-                # self.adopt_heat_pump()  # This will only change the agent if it is ready for adoption and not already an HP owner
+                # Calculate the replacement age using Weibull distribution
+                weibull_scale = 28.5
+                weibull_shape = 2.39
 
-        # If boiler age exceeds 15 and agent hasn’t adopted an HP, reset boiler
-            if self.boiler_age is not None and self.boiler_age > 15 and not self.hp_owner:
-                self.boiler_age = 0
-                self.active = False
+                # If boiler age exceeds replacement age and agent hasn’t adopted an HP, reset boiler
+                if self.boiler_age is not None and self.boiler_age > self.replacement_age and not self.hp_owner:
+                    self.boiler_age = 0
+                    self.replacement_age = np.random.weibull(weibull_shape) * weibull_scale
+                    self.active = False
+                    self.boiler_age = max(self.boiler_age, 0)  # Ensure boiler_age is not negative
+                    
                 
     # def step(self):  
     #     self.age += 1 
