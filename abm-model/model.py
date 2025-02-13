@@ -6,6 +6,11 @@ import networkx as nx
 import random
 import math
 import matplotlib.pyplot as plt
+import pandas as pd
+
+historical_data = pd.read_csv("historical_data_hp_adoption_cbs.csv")
+# historical_data["TimeStep"] = historical_data["Perioden"] - historical_data["Perioden"].min()
+print(historical_data.head())
 
 class UrbanModel(Model):
     def __init__(self, num_agents, seed=7):
@@ -48,7 +53,6 @@ class UrbanModel(Model):
                              "Area Type": "area_type", 
                              "Construction year": "construction_year",
                              "Age boiler": "boiler_age",
-                             "Replacement age": "replacement_age",
                              "House age": "age",
                              "Num Connections": "num_connections",
                              "Active": "active",
@@ -98,7 +102,6 @@ class UrbanModel(Model):
            
         grid_size = math.ceil(math.sqrt(total_area)) + 100  # Add some extra space
         return grid_size, grid_size, area_cells
-    
     def assign_urban_areas(self):
         center_x, center_y = self.grid.width // 2, self.grid.height // 2
         self.cell_areas = {}
@@ -139,8 +142,7 @@ class UrbanModel(Model):
                     dist = math.sqrt((agent.pos[0] - other_agent.pos[0]) ** 2 + (agent.pos[1] - other_agent.pos[1]) ** 2)
                     distances.append((dist, other_agent))
             distances.sort(key=lambda x: x[0])
-            num_connections = max(0, random.randint(6, 10))  # Varying number of connections between 6 and 10
-            # num_connections = -1
+            num_connections = random.randint(6, 10)  # Varying number of connections between 6 and 10
             agent.num_connections = num_connections  # Store the number of connections for the agent
             for _, neighbor in distances[:num_connections]:
                 if random.random() < rewiring_prob:
@@ -148,14 +150,9 @@ class UrbanModel(Model):
                     random_agent = random.choice(self.agents)
                     while random_agent == agent or self.network.has_edge(agent, random_agent):
                         random_agent = random.choice(self.agents)
-                    
-                    print(f"Rewiring: {agent} -> {random_agent}")
-                    
                     self.network.add_edge(agent, random_agent)
                 else:
-                    if agent != neighbor:
-                        print(f"Rewiring: {agent} -> {neighbor}")
-                        self.network.add_edge(agent, neighbor)
+                    self.network.add_edge(agent, neighbor)
         return self.network
 
     def initialize_annoyance_noise(self):
@@ -239,7 +236,7 @@ if __name__ == "__main__":
     model = UrbanModel(num_agents)
 
     # Run the model for a specified number of steps
-    num_steps = 10
+    num_steps = 30
     for step in range(num_steps):
         model.step()
         print(f"Step {step + 1} completed.")
@@ -250,3 +247,15 @@ if __name__ == "__main__":
     print(model_data)
     print(agent_data)
 
+    model_data["HP Growth Rate"] = model_data["Total HP Owners"].pct_change() * 100
+
+    # Plot comparison
+    plt.figure(figsize=(10, 5))
+    plt.plot(model_data.index, model_data["HP Growth Rate"], label="Model Growth Rate", marker="o")
+    plt.plot(historical_data["Perioden"], historical_data["Groei"], label="Historical Growth Rate", marker="s")
+
+    plt.xlabel("Perioden")
+    plt.ylabel("HP Growth Rate (%)")
+    plt.title("Comparison of HP Growth Rate: Model vs. Historical Data")
+    plt.legend()
+    plt.show()
