@@ -3,7 +3,7 @@ from model import UrbanModel
 import pandas as pd
 
 def run_batch_simulation(num_runs, num_steps):
-    params = {"num_agents": 500, "seed": 1} # Example fixed parameter with seed
+    params = {"num_agents": 100, "seed" : 1, "weibull_scale": [28, 1]} # Example fixed parameter with seed
 
     batch_runner = batch_run(
         UrbanModel,

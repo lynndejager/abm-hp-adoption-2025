@@ -1,10 +1,5 @@
 from mesa import Agent
-import random
 import math
-import numpy as np
-from SALib.sample import saltelli
-from SALib.analyze import sobol
-from SALib.test_functions import Ishigami
 
 class HouseholdAgent(Agent):
     def __init__(self, model, area_type):
@@ -26,6 +21,8 @@ class HouseholdAgent(Agent):
         self.made_negative_recommendation = False  # Track if the agent made a negative recommendation
         self.received_negative_recommendation = False  # Track if the agent received a negative recommendation
         self.is_new_hp_owner = self.hp_owner  # Initialize the flag based on initial HP ownership
+
+
         if self.hp_owner:
             self.is_new_hp_owner = True
             self.boiler_age = None
@@ -35,7 +32,7 @@ class HouseholdAgent(Agent):
             self.renovation_cooldown_steps = 0
         self.attributes = self.initialize_attributes()
         
-        # Check if the agent should be active
+        # weibuleck if the agent should be active
         self.check_initial_activation()
 
     def assign_construction_year(self):
@@ -55,11 +52,11 @@ class HouseholdAgent(Agent):
             (2015, 2024): 0.0717
         }
         cumulative_prob = 0
-        rand = random.random()
+        rand = self.random.random()
         for (start_year, end_year), prob in age_ranges.items():
             cumulative_prob += prob
             if rand < cumulative_prob:
-                construction_year = random.randint(start_year, end_year)
+                construction_year = self.random.randint(start_year, end_year)
                 return min(construction_year, 2025)  # Cap the construction year at 2025
 
     def initialize_boiler_age(self):
@@ -71,7 +68,7 @@ class HouseholdAgent(Agent):
         else:
             if self.construction_year < 1965:
                 # Assume boiler installed between 1965 and 1975
-                installation_year = random.randint(1965, 1975)
+                installation_year = self.random.randint(1965, 1975)
             else:
                 installation_year = self.construction_year
             current_year = 2025
@@ -80,14 +77,14 @@ class HouseholdAgent(Agent):
             # Calculate the initial boiler age using Weibull distribution
             weibull_scale = 28.5
             weibull_shape = 2.39
-            replacement_age = np.random.weibull(weibull_shape) * weibull_scale
+            replacement_age = self.random.weibullvariate(weibull_scale, weibull_shape)
 
             # Handle extreme boiler ages by simulating past replacements to adjust the age until it makes sense 
             max_replacements = 10 # Prevent infinite loop
             replacements = 0
             while boiler_age > replacement_age and replacements < max_replacements:
                 boiler_age -= replacement_age
-                replacement_age = np.random.weibull(weibull_shape) * weibull_scale
+                replacement_age = self.random.weibullvariate(weibull_scale, weibull_shape)
                 replacements += 1
 
             return max(round(boiler_age), 0), replacement_age  # Ensure boiler_age is not negative
@@ -105,13 +102,13 @@ class HouseholdAgent(Agent):
             # 4: 0,
             # 5: 0.017
         }
-        return random.random() < hp_probabilities[self.area_type]
+        return self.random.random() < hp_probabilities[self.area_type]
 
     def initialize_attributes(self):
         if self.hp_owner:
-            noise_annoyance = random.random() < 0.05
-            technical_failures = random.random() < 0.24
-            performance_below_expectance = random.random() < 0.3
+            noise_annoyance = self.random.random() < 0.05
+            technical_failures = self.random.random() < 0.24
+            performance_below_expectance = self.random.random() < 0.3
             # noise_annoyance = True
             # technical_failures = True
             # performance_below_expectance = True
@@ -126,11 +123,11 @@ class HouseholdAgent(Agent):
             }
         else:
             return {
-                # "attitude": random.random(),
-                # "environmental_concern": random.random(),
-                # "technical_knowledge": random.random(),
-                # "personal_norm": random.random(),
-                # "perceived_ease_of_use": random.random(),
+                # "attitude": self.random.random(),
+                # "environmental_concern": self.random.random(),
+                # "technical_knowledge": self.random.random(),
+                # "personal_norm": self.random.random(),
+                # "perceived_ease_of_use": self.random.random(),
                 "home_suitability": self.match_home_suitability(),
                 "ease_of_adoption": self.match_ease_of_adoption(),
                 "lack_of_affordability": self.match_lack_of_affordability(),
@@ -150,7 +147,7 @@ class HouseholdAgent(Agent):
             4: 0.253,
             5: 0.308
         }
-        return random.random() < home_suitability_probs[self.area_type]
+        return self.random.random() < home_suitability_probs[self.area_type]
 
     def match_ease_of_adoption(self):
         ease_of_adoption_probs = {
@@ -160,7 +157,7 @@ class HouseholdAgent(Agent):
             4: 0.016,
             5: 0.029
         }
-        return random.random() < ease_of_adoption_probs[self.area_type]
+        return self.random.random() < ease_of_adoption_probs[self.area_type]
 
     def match_lack_of_affordability(self):
         lack_of_affordability_probs = {
@@ -170,7 +167,7 @@ class HouseholdAgent(Agent):
             4: 0.233,
             5: 0.185
         }
-        return random.random() < lack_of_affordability_probs[self.area_type]
+        return self.random.random() < lack_of_affordability_probs[self.area_type]
 
     def match_technical_maturity(self):
         technical_maturity_probs = {
@@ -180,7 +177,7 @@ class HouseholdAgent(Agent):
             4: 0.22,
             5: 0.2
         }
-        return random.random() < technical_maturity_probs[self.area_type]
+        return self.random.random() < technical_maturity_probs[self.area_type]
 
     def match_need_of_new_system(self):
         need_of_new_system_probs = {
@@ -190,7 +187,7 @@ class HouseholdAgent(Agent):
             4: 0.17,
             5: 0.12
         }
-        return random.random() < need_of_new_system_probs[self.area_type]
+        return self.random.random() < need_of_new_system_probs[self.area_type]
 
     def make_positive_recommendation(self):
         '''90% of HP owners will make a positive recommendation to a random number of non-HP owners in their network.
@@ -206,12 +203,12 @@ class HouseholdAgent(Agent):
             elif self.attributes.get("performance_below_expectance", False):
                 recommendation_probability = min(recommendation_probability, 0.818)
 
-            if random.random() < recommendation_probability:
+            if self.random.random() < recommendation_probability:
                 neighbors = list(self.model.network.neighbors(self))
                 non_hp_neighbors = [neighbor for neighbor in neighbors if not neighbor.hp_owner]
                 if non_hp_neighbors: # Ensure there are valid targets
-                    num_recommendations = random.randint(1, len(non_hp_neighbors))
-                    recommended_neighbors = random.sample(non_hp_neighbors, num_recommendations)
+                    num_recommendations = self.random.randint(1, len(non_hp_neighbors))
+                    recommended_neighbors = self.random.sample(non_hp_neighbors, num_recommendations)
                     for neighbor in recommended_neighbors:
                         neighbor.receive_positive_recommendation()
                     self.made_positive_recommendation = True  # Track that the agent made a positive recommendation
@@ -226,8 +223,8 @@ class HouseholdAgent(Agent):
             neighbors = list(self.model.network.neighbors(self))
             non_hp_neighbors = [neighbor for neighbor in neighbors if not neighbor.hp_owner]
             if non_hp_neighbors:  # Ensure there are valid targets
-                num_recommendations = random.randint(1, len(non_hp_neighbors))
-                recommended_neighbors = random.sample(non_hp_neighbors, num_recommendations)
+                num_recommendations = self.random.randint(1, len(non_hp_neighbors))
+                recommended_neighbors = self.random.sample(non_hp_neighbors, num_recommendations)
                 for neighbor in recommended_neighbors:
                     neighbor.receive_negative_recommendation()
                 self.made_negative_recommendation = True  # Track that the agent made a negative recommendation
@@ -252,7 +249,7 @@ class HouseholdAgent(Agent):
         Initialized renovation decision based on a probability of 1% per step.
         """
         if not self.hp_owner:  # Only update for non-HP owners
-            if random.random() < 0.01:  # 1% chance to trigger renovation
+            if self.random.random() < 0.01:  # 1% chance to trigger renovation
                 self.renovation = True
                 self.renovation_cooldown_steps = 15  # 15 years in steps
             else:
@@ -272,7 +269,7 @@ class HouseholdAgent(Agent):
                 self.renovation = False
             else:
                 # If not in cooldown, probabilistically determine renovation 
-                if random.random() < 0.01:  # 1% chance to trigger renovation 
+                if self.random.random() < 0.01:  # 1% chance to trigger renovation 
                     self.renovation = True
                     self.renovation_cooldown_steps = 15  # 15 years in steps
                 else:
@@ -310,7 +307,7 @@ class HouseholdAgent(Agent):
             weighted_sum = sum(weights[attr] * self.attributes[attr] for attr in weights)
             adoption_intention = 1 / (1 + math.exp(-weighted_sum))
             intention_to_behavior_gap = 0.28  # Only 30% of intentions turn into actual adoption. Value derived from meta-analysis by Sheeran (2002).
-            if adoption_intention > 0.7 and random.random() < intention_to_behavior_gap: 
+            if adoption_intention > 0.7 and self.random.random() < intention_to_behavior_gap: 
                 self.ready_for_adoption = True
                 # self.hp_owner = True
                 # self.is_new_hp_owner = True
@@ -375,33 +372,6 @@ class HouseholdAgent(Agent):
                 # If boiler age exceeds replacement age and agent hasn’t adopted an HP, reset boiler
                 if self.boiler_age is not None and self.boiler_age > self.replacement_age and not self.hp_owner:
                     self.boiler_age = 0
-                    self.replacement_age = np.random.weibull(weibull_shape) * weibull_scale
+                    replacement_age = self.random.weibullvariate(weibull_scale, weibull_shape)
                     self.active = False
                     self.boiler_age = max(self.boiler_age, 0)  # Ensure boiler_age is not negative
-                    
-                
-    # def step(self):  
-    #     self.age += 1 
-    #     self.is_new_hp_owner = False  # Reset the flag at the beginning of each step
-    #     self.made_positive_recommendation = False  # Reset the flag at the beginning of each step
-    #     self.received_positive_recommendation = False  # Reset the flag at the beginning of each step
-    #     if self.hp_owner:
-    #         if self.is_new_hp_owner:
-    #             self.make_positive_recommendation()
-    #             self.is_new_hp_owner = False  # Disable further recommendations after this step
-    #         # self.has_recommended = False  # Reset the flag at the beginning of each step for hp_owner agents
-    #         # self.make_positive_recommendation()
-    #         self.boiler_age = None
-    #         self.renovation = None
-    #     else: 
-    #         self.boiler_age += 1
-    #         self.update_renovation()
-    #         self.check_triggers()
-    #         self.prob_adoption()
-    #         if self.recommendation_expiry_steps > 0:
-    #             self.recommendation_expiry_steps -= 1  # Decrease the expiry steps
-    #             if self.recommendation_expiry_steps == 0:
-    #                 self.positive_recommendations = 0  # Reset positive recommendations if expired
-    #         if self.boiler_age > 15 and not self.hp_owner: # If the boiler age exceeds 15 but no heat pump was adopted, a new boiler is adopted and thus the boiler age becomes 0 and the agent is inactive again
-    #             self.boiler_age = 0  # Reset boiler age
-    #             self.active = False

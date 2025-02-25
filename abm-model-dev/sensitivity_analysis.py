@@ -2,16 +2,14 @@ from model import UrbanModel
 import numpy as np
 import pandas as pd
 
-seed_value = 9
-np.random.seed(seed_value)
 
 # Function to run the model with specific parameters
 def run_model(noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights):
-    num_agents = 500
+    num_agents = 100
     num_steps = 25
-    
+    seed=56
     # Create the model with the given probabilities
-    model = UrbanModel(num_agents, noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights, seed_value)
+    model = UrbanModel(num_agents, seed, noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights)
 
     for _ in range(num_steps):
         model.step()

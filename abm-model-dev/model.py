@@ -3,22 +3,18 @@ from mesa.datacollection import DataCollector
 from mesa.space import MultiGrid
 from agent import HouseholdAgent
 import networkx as nx
-import random
 import math
 import matplotlib.pyplot as plt
-import pandas as pd
-from SALib.sample import saltelli
-from SALib.analyze import sobol
+import numpy as np
 
-historical_data = pd.read_csv("historical_data_hp_adoption_cbs.csv")
-# # historical_data["TimeStep"] = historical_data["Perioden"] - historical_data["Perioden"].min()
-print(historical_data.head())
 
 class UrbanModel(Model):
-    def __init__(self, num_agents, noise_annoyance_prob=0.05, technical_failures_prob=0.24, performance_below_expectance_prob=0.30, recommendation_probability=0.9, weibull_scale=28.5, renovation_cooldown_steps=15, weights=None, intention_to_behavior_gap=0.28, adoption_intention_threshold=0.7, 
+    def __init__(self, num_agents, seed, weibull_scale = 1, noise_annoyance_prob = 0.05, technical_failures_prob=0.24, performance_below_expectance_prob=0.30, recommendation_probability=0.9, renovation_cooldown_steps=15, weights=None, intention_to_behavior_gap=0.28, adoption_intention_threshold=0.7, 
                  renovation_probability=0.01, boiler_age_threshold=20, recommendations_threshold=2):
-        super().__init__()
+        super().__init__(seed = seed)
         self.num_agents = num_agents
+        self.random.seed(seed)
+        np.random.seed(seed)
         self.noise_annoyance_prob = noise_annoyance_prob
         self.technical_failures_prob = technical_failures_prob
         self.performance_below_expectance_prob = performance_below_expectance_prob
@@ -49,7 +45,7 @@ class UrbanModel(Model):
         for i in range(self.num_agents):
             # Randomly select an area type based on urban percentages 
             # (treating the percentages as the relative likelihood of each area type being selected)
-            area_type = random.choices(
+            area_type = self.random.choices(
                 population=list(self.urban_areas.keys()),
                 weights=list(self.urban_areas.values()),
                 k=1)[0]
@@ -150,7 +146,7 @@ class UrbanModel(Model):
     def place_agent(self, agent, area_type):
         possible_cells = [cell for cell, areas in self.cell_areas.items() if area_type in areas]
         if possible_cells:
-            cell = random.choice(possible_cells)
+            cell = self.random.choice(possible_cells)
             self.grid.place_agent(agent, cell)
             
     def create_proximity_network(self, rewiring_prob=0.1):
@@ -163,14 +159,14 @@ class UrbanModel(Model):
                     dist = math.sqrt((agent.pos[0] - other_agent.pos[0]) ** 2 + (agent.pos[1] - other_agent.pos[1]) ** 2)
                     distances.append((dist, other_agent))
             distances.sort(key=lambda x: x[0])
-            num_connections = random.randint(6, 10)  # Varying number of connections between 6 and 10
+            num_connections = self.random.randint(6, 10)  # Varying number of connections between 6 and 10
             agent.num_connections = num_connections  # Store the number of connections for the agent
             for _, neighbor in distances[:num_connections]:
-                if random.random() < rewiring_prob:
+                if self.random.random() < rewiring_prob:
                     # Rewire to a random agent
-                    random_agent = random.choice(self.agents)
+                    random_agent = self.random.choice(self.agents)
                     while random_agent == agent or self.network.has_edge(agent, random_agent):
-                        random_agent = random.choice(self.agents)
+                        random_agent = self.random.choice(self.agents)
                     self.network.add_edge(agent, random_agent)
                 else:
                     self.network.add_edge(agent, neighbor)
