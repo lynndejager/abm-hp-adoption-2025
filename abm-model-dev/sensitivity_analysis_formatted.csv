@@ -1,0 +1,25 @@
+Parameter,Variation,Average total HP owners per parameter value,Percentual change
+Noise annoyance,0.75,11.2,0.900900901
+Noise annoyance,1,11.1,
+Noise annoyance,1.25,11.7,5.405405405
+Technical failures,0.75,11.6,3.571428571
+Technical failures,1,11.2,
+Technical failures,1.25,11.4,1.785714286
+Performance below expectance,0.75,11.4,-4.201680672
+Performance below expectance,1,11.9,
+Performance below expectance,1.25,10.7,-10.08403361
+Recommendation probability,0.75,12.2,7.01754386
+Recommendation probability,1,11.4,
+Recommendation probability,1.25,11.6,1.754385965
+Average boiler lifetime,0.75,10.9,-2.678571429
+Average boiler lifetime,1,11.2,
+Average boiler lifetime,1.25,11.3,0.892857143
+Renovation cooldown period,0.75,12.1,6.140350877
+Renovation cooldown period,1,11.4,
+Renovation cooldown period,1.25,11.3,-0.877192982
+Perceived home suitability,0.75,10.9,-5.217391304
+Perceived home suitability,1,11.5,
+Perceived home suitability,1.25,11.2,-2.608695652
+Perceived ease of adoption,0.75,11,2.803738318
+Perceived ease of adoption,1,10.7,
+Perceived ease of adoption,1.25,11.3,5.607476636

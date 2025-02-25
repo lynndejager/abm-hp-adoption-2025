@@ -1,0 +1,23 @@
+Parameter,Variation,Total HP Owners,Percentual change
+noise_annoyance,0.75,10,-0.333333333333333
+noise_annoyance,1.25,7,-0.533333333333333
+technical_failures,0.75,12,-0.2
+technical_failures,1.25,11,-0.266666666666667
+performance_below_expectance,0.75,12,0.2
+performance_below_expectance,1.25,9,-0.1
+recommendation_probability,0.75,14,0
+recommendation_probability,1.25,15,0.071428571428572
+weibull_scale,0.75,23,1.09090909090909
+weibull_scale,1.25,14,0.272727272727273
+renovation_cooldown_steps,0.75,13,0
+renovation_cooldown_steps,1.25,16,0.230769230769231
+home_suitability,0.75,7,-0.588235294117647
+home_suitability,1.25,14,-0.176470588235294
+ease_of_adoption,0.75,15,-0.0625
+ease_of_adoption,1.25,16,0
+lack_of_affordability,0.75,17,0.416666666666667
+lack_of_affordability,1.25,10,-0.166666666666667
+perception_of_technical_maturity,0.75,9,-0.5
+perception_of_technical_maturity,1.25,11,-0.388888888888889
+need_of_new_system,0.75,12,-0.076923076923077
+need_of_new_system,1.25,10,-0.230769230769231

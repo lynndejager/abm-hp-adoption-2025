@@ -1,0 +1,15 @@
+/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-dev/sensitivity_analysis.py:12: DeprecationWarning: `salib.sample.saltelli` will be removed in SALib 1.5.1 Please use `salib.sample.sobol`
+  param_values = saltelli.sample(param_tests, 128)
+/mnt/scratch_dir/jagerdl/conda/envs/python_mesa/lib/python3.11/site-packages/SALib/util/__init__.py:274: FutureWarning: unique with argument that is not not a Series, Index, ExtensionArray, or np.ndarray is deprecated and will raise in a future version.
+  names = list(pd.unique(groups))
+Traceback (most recent call last):
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-dev/sensitivity_analysis.py", line 32, in <module>
+    "noise_annoyance": [
+                ^^^^^^^^^
+  File "/mnt/scratch_dir/jagerdl/conda/envs/python_mesa/lib/python3.11/site-packages/SALib/analyze/sobol.py", line 143, in analyze
+    A, B, AB, BA = separate_output_values(Y, D, N, calc_second_order)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/scratch_dir/jagerdl/conda/envs/python_mesa/lib/python3.11/site-packages/SALib/analyze/sobol.py", line 275, in separate_output_values
+    AB[:, j] = Y[(j + 1) : Y.size : step]
+    ~~^^^^^^
+ValueError: could not broadcast input array from shape (128,62) into shape (7936,)

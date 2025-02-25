@@ -1,0 +1,15 @@
+  0%|          | 0/1 [00:00<?, ?it/s]  0%|          | 0/1 [00:00<?, ?it/s]
+Traceback (most recent call last):
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-dev/batch_run.py", line 22, in <module>
+    results = pd.DataFrame(run_batch_simulation(num_runs, num_steps))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-dev/batch_run.py", line 8, in run_batch_simulation
+    batch_runner = batch_run(
+                   ^^^^^^^^^^
+  File "/mnt/scratch_dir/jagerdl/conda/envs/python_mesa/lib/python3.11/site-packages/mesa/batchrunner.py", line 89, in batch_run
+    data = process_func(run)
+           ^^^^^^^^^^^^^^^^^
+  File "/mnt/scratch_dir/jagerdl/conda/envs/python_mesa/lib/python3.11/site-packages/mesa/batchrunner.py", line 170, in _model_run_func
+    model = model_cls(**kwargs)
+            ^^^^^^^^^^^^^^^^^^^
+TypeError: UrbanModel.__init__() missing 5 required positional arguments: 'home_suitability', 'ease_of_adoption', 'lack_of_affordability', 'perception_of_technical_maturity', and 'need_of_new_system'

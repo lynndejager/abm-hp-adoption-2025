@@ -1,0 +1,49 @@
+Sender: LSF System <lsfadmin@rivm-lsfsv-l15p>
+Subject: Job 5258408: <python sensitivity_analysis.py> in cluster <RIVM-LSF-PRD> Exited
+
+Job <python sensitivity_analysis.py> was submitted from host <rivm-biohn-l06p.int.ssc-campus.nl> by user <jagerdl> in cluster <RIVM-LSF-PRD> at Tue Feb 25 08:45:48 2025
+Job was executed on host(s) <8*rivm-lsfsv-l15p>, in queue <bio>, as user <jagerdl> in cluster <RIVM-LSF-PRD> at Tue Feb 25 08:45:59 2025
+</home/jagerdl> was used as the home directory.
+</home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-dev> was used as the working directory.
+Started at Tue Feb 25 08:45:59 2025
+Terminated at Tue Feb 25 09:00:32 2025
+Results reported at Tue Feb 25 09:00:32 2025
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+python sensitivity_analysis.py
+------------------------------------------------------------
+
+Exited with exit code 1.
+
+Resource usage summary:
+
+    CPU time :                                   811.77 sec.
+    Max Memory :                                 775 MB
+    Average Memory :                             544.39 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              3
+    Max Threads :                                18
+    Run time :                                   873 sec.
+    Turnaround time :                            884 sec.
+
+The output (if any) follows:
+
+  Perioden  ...  Groei
+0     1994  ...      0
+1     1995  ...      4
+2     1996  ...      8
+3     1997  ...     72
+4     1998  ...     50
+
+[5 rows x 5 columns]
+
+
+PS:
+
+Read file <Output_5258408.err> for stderr output of this job.
+

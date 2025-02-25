@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "sensitivity_analysis.py", line 96, in <module>
+    result = run_model(noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights)
+  File "sensitivity_analysis.py", line 14, in run_model
+    model = UrbanModel(num_agents, noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights, seed_value)
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-dev/model.py", line 56, in __init__
+    a = HouseholdAgent(self, area_type)
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-dev/agent.py", line 11, in __init__
+    super().__init__(model)
+TypeError: __init__() missing 1 required positional argument: 'model'
