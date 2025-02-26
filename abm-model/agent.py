@@ -11,6 +11,7 @@ class HouseholdAgent(Agent):
         self.construction_year = self.assign_construction_year()  # Assign construction year based on given percentages
         self.age = 2025 - self.construction_year  # Calculate house age
         self.hp_owner = self.determine_hp_owner()  # Assign ownership at initialization
+        # self.hp_owner = False  # Initialize the HP ownership flag
         self.total_received_recommendations = 0
         self.recommendation_expiry_steps = 0  # Initialize the recommendation expiry steps
         self.renovation = None
@@ -91,11 +92,16 @@ class HouseholdAgent(Agent):
 
     def determine_hp_owner(self):
         hp_probabilities = {
-            1: 0.078,
-            2: 0.062,
-            3: 0.061,
-            4: 0.08,
-            5: 0.107
+            # 1: 0.078,
+            # 2: 0.062,
+            # 3: 0.061,
+            # 4: 0.08,
+            # 5: 0.107
+            1: 0,
+            2: 0,
+            3: 0,
+            4: 0,
+            5: 0.017
         }
         return random.random() < hp_probabilities[self.area_type]
 

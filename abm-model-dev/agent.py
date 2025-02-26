@@ -32,7 +32,7 @@ class HouseholdAgent(Agent):
             self.renovation_cooldown_steps = 0
         self.attributes = self.initialize_attributes()
         
-        # weibuleck if the agent should be active
+        # Check if the agent should be active
         self.check_initial_activation()
 
     def assign_construction_year(self):
@@ -96,25 +96,14 @@ class HouseholdAgent(Agent):
             3: 0.061,
             4: 0.08,
             5: 0.107
-            # 1: 0,
-            # 2: 0,
-            # 3: 0,
-            # 4: 0,
-            # 5: 0.017
         }
         return self.random.random() < hp_probabilities[self.area_type]
 
     def initialize_attributes(self):
         if self.hp_owner:
-            noise_annoyance = self.random.random() < 0.05
+            noise_annoyance = self.random.random() < self.model.noise_annoyance_prob
             technical_failures = self.random.random() < 0.24
             performance_below_expectance = self.random.random() < 0.3
-            # noise_annoyance = True
-            # technical_failures = True
-            # performance_below_expectance = True
-            # noise_annoyance = False
-            # technical_failures = False
-            # performance_below_expectance = False
 
             return {
                 "noise_annoyance": noise_annoyance,
@@ -123,11 +112,6 @@ class HouseholdAgent(Agent):
             }
         else:
             return {
-                # "attitude": self.random.random(),
-                # "environmental_concern": self.random.random(),
-                # "technical_knowledge": self.random.random(),
-                # "personal_norm": self.random.random(),
-                # "perceived_ease_of_use": self.random.random(),
                 "home_suitability": self.match_home_suitability(),
                 "ease_of_adoption": self.match_ease_of_adoption(),
                 "lack_of_affordability": self.match_lack_of_affordability(),
@@ -190,20 +174,16 @@ class HouseholdAgent(Agent):
         return self.random.random() < need_of_new_system_probs[self.area_type]
 
     def make_positive_recommendation(self):
-        '''90% of HP owners will make a positive recommendation to a random number of non-HP owners in their network.
-        The non-HP owners on the receiving end of this positive recommendation add +1 to their positive recommendation count.
-        If the HP owner does not make a positive recommendation, they will make a negative recommendation.
-        '''
         if self.hp_owner:
             recommendation_probability = 0.9
-            if self.attributes.get("noise_annoyance", False):
-                recommendation_probability = min(recommendation_probability, 0.675)
-            elif self.attributes.get("technical_failures", False):
-                recommendation_probability = min(recommendation_probability, 0.818)
-            elif self.attributes.get("performance_below_expectance", False):
-                recommendation_probability = min(recommendation_probability, 0.818)
+            if self.attributes.get("noise_annoyance", False) or self.attributes.get("technical_failures", False) or self.attributes.get("performance_below_expectance", False):
+                self.make_negative_recommendation()
+            # elif self.attributes.get("technical_failures", False):
+            #     recommendation_probability = min(recommendation_probability, 0.818)
+            # elif self.attributes.get("performance_below_expectance", False):
+            #     recommendation_probability = min(recommendation_probability, 0.818)
 
-            if self.random.random() < recommendation_probability:
+            elif self.random.random() < recommendation_probability:
                 neighbors = list(self.model.network.neighbors(self))
                 non_hp_neighbors = [neighbor for neighbor in neighbors if not neighbor.hp_owner]
                 if non_hp_neighbors: # Ensure there are valid targets
@@ -212,11 +192,11 @@ class HouseholdAgent(Agent):
                     for neighbor in recommended_neighbors:
                         neighbor.receive_positive_recommendation()
                     self.made_positive_recommendation = True  # Track that the agent made a positive recommendation
-            else:
-                self.make_negative_recommendation()
+            # else:
+            #     self.make_negative_recommendation()
 
     def make_negative_recommendation(self):
-        '''HP owners who do not make a positive recommendation will make a negative recommendation to a random number of non-HP owners in their network.
+        '''HP owners can make a negative recommendation to a random number of non-HP owners in their network.
         The non-HP owners on the receiving end of this negative recommendation deduct 2 from their total recommendation count.
         '''
         if self.hp_owner:
@@ -228,6 +208,17 @@ class HouseholdAgent(Agent):
                 for neighbor in recommended_neighbors:
                     neighbor.receive_negative_recommendation()
                 self.made_negative_recommendation = True  # Track that the agent made a negative recommendation
+
+    # def make_negative_recommendation(self):
+    #     '''HP owners can make a negative recommendation to a random number of non-HP owners in their network.
+    #     The non-HP owners on the receiving end of this negative recommendation deduct 2 from their total recommendation count.
+    #     '''
+    #     if self.hp_owner:
+    #         neighbors = list(self.model.network.neighbors(self))
+    #         non_hp_neighbors = [neighbor for neighbor in neighbors if not neighbor.hp_owner]
+    #         for neighbor in non_hp_neighbors:
+    #             neighbor.receive_negative_recommendation()
+    #         self.made_negative_recommendation = True
 
     def receive_positive_recommendation(self):
         """Receive positive recommendations from neighbors. 
@@ -286,7 +277,7 @@ class HouseholdAgent(Agent):
     def check_triggers(self):
         if self.annoyance_noise_from_neighbor:
             self.active = False
-        elif (self.boiler_age is not None and self.boiler_age > 20) or self.renovation == True or self.total_received_recommendations > 2:
+        elif (self.boiler_age is not None and self.boiler_age > 20) or self.renovation == True or self.total_received_recommendations > self.model.total_received_recommendations_threshold:
             self.active = True
             # self.ready_for_adoption = True  # Set the ready_for_adoption flag
 

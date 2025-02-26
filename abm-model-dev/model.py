@@ -7,15 +7,21 @@ import math
 import matplotlib.pyplot as plt
 import numpy as np
 
+# historical_data = pd.read_csv("historical_data_hp_adoption_cbs.csv")
+# # # historical_data["TimeStep"] = historical_data["Perioden"] - historical_data["Perioden"].min()
+# print(historical_data.head())
 
 class UrbanModel(Model):
-    def __init__(self, num_agents, seed, weibull_scale = 1, noise_annoyance_prob = 0.05, technical_failures_prob=0.24, performance_below_expectance_prob=0.30, recommendation_probability=0.9, renovation_cooldown_steps=15, weights=None, intention_to_behavior_gap=0.28, adoption_intention_threshold=0.7, 
+    def __init__(self, num_agents, seed, weibull_scale = 1, noise_annoyance_prob = 0.05, initial_annoyance_percentage = 0.02, total_received_recommendations_threshold = 2, technical_failures_prob=0.24, performance_below_expectance_prob=0.30, recommendation_probability=0.9, renovation_cooldown_steps=15, weights=None, intention_to_behavior_gap=0.28, adoption_intention_threshold=0.7, 
                  renovation_probability=0.01, boiler_age_threshold=20, recommendations_threshold=2):
         super().__init__(seed = seed)
         self.num_agents = num_agents
         self.random.seed(seed)
         np.random.seed(seed)
         self.noise_annoyance_prob = noise_annoyance_prob
+        self.initial_annoyance_percentage = initial_annoyance_percentage
+        self.total_received_recommendations_threshold = total_received_recommendations_threshold
+
         self.technical_failures_prob = technical_failures_prob
         self.performance_below_expectance_prob = performance_below_expectance_prob
         self.recommendation_probability = recommendation_probability
@@ -61,24 +67,12 @@ class UrbanModel(Model):
 
         # Set up data collection
         self.datacollector = DataCollector(
-            model_reporters={"Total HP Owners": self.count_hp_owners}
-                            #  "Total Activated Agents": self.count_activated_agents},
-            # agent_reporters={"HP owner": "hp_owner",
-            #                  "Total received recommendations": "total_received_recommendations",
-            #                  "Renovation": "renovation",
-            #                  "Position": lambda a: a.pos, 
-            #                  "Area Type": "area_type", 
-            #                  "Construction year": "construction_year",
-            #                  "Age boiler": "boiler_age",
-            #                  "House age": "age",
-            #                  "Num Connections": "num_connections",
-            #                  "Active": "active",
-            #                  "Made Positive Recommendation": "made_positive_recommendation",
-            #                  "Received Positive Recommendation": "received_positive_recommendation",
-            #                  "Made Negative Recommendation": "made_negative_recommendation",
-            #                  "Received Negative Recommendation": "received_negative_recommendation",
-            #                  "Annoyance Noise from Neighbor": "annoyance_noise_from_neighbor",
-            #                  "Ready for Adoption": "ready_for_adoption"}
+            model_reporters={"Total HP Owners": self.count_hp_owners,
+                             "Total Activated Agents": self.count_activated_agents},
+            agent_reporters={"HP owner": "hp_owner",
+                             "Total received recommendations": "total_received_recommendations",
+                             "Noise Annoyance": lambda a: a.attributes.get("noise_annoyance", False),
+                             "Made Negative Recommendation": "made_negative_recommendation"}
         )
         self.running = True  # Indicates if the model is running
         self.datacollector.collect(self)
@@ -179,10 +173,10 @@ class UrbanModel(Model):
         non_hp_owners = [agent for agent in self.agents if not agent.hp_owner]
 
         # Step 1: Calculate initial annoyance percentage (2%)
-        initial_annoyance_percentage = 0.02
+        # initial_annoyance_percentage = 0.02
 
         # Step 2: Determine number of annoyed non-HP owners
-        num_annoyed = math.ceil(initial_annoyance_percentage * len(non_hp_owners))
+        num_annoyed = math.ceil(self.initial_annoyance_percentage * len(non_hp_owners))
 
         # Step 3: Calculate distances between HP and non-HP owners
         distances = []

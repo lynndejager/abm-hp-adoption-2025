@@ -1,0 +1,49 @@
+Sender: LSF System <lsfadmin@rivm-lsfsv-l16p>
+Subject: Job 3882569: <python batch_run.py> in cluster <RIVM-LSF-PRD> Done
+
+Job <python batch_run.py> was submitted from host <rivm-biohn-l10p.int.ssc-campus.nl> by user <jagerdl> in cluster <RIVM-LSF-PRD> at Thu Feb 13 14:16:02 2025
+Job was executed on host(s) <8*rivm-lsfsv-l16p>, in queue <bio>, as user <jagerdl> in cluster <RIVM-LSF-PRD> at Thu Feb 13 14:25:16 2025
+</home/jagerdl> was used as the home directory.
+</home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model> was used as the working directory.
+Started at Thu Feb 13 14:25:16 2025
+Terminated at Sun Feb 16 10:46:39 2025
+Results reported at Sun Feb 16 10:46:39 2025
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+python batch_run.py
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   244733.30 sec.
+    Max Memory :                                 14923 MB
+    Average Memory :                             5551.56 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   53 MB
+    Max Processes :                              4
+    Max Threads :                                13
+    Run time :                                   246083 sec.
+    Turnaround time :                            246637 sec.
+
+The output (if any) follows:
+
+  Perioden  ...  Groei
+0     1994  ...      0
+1     1995  ...      4
+2     1996  ...      8
+3     1997  ...     72
+4     1998  ...     50
+
+[5 rows x 5 columns]
+
+
+PS:
+
+Read file <Output_3882569.err> for stderr output of this job.
+

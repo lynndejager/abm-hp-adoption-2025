@@ -1,0 +1,4 @@
+import pandas as pd
+
+df = pd.read_excel("/home/jagerdl/Documents/Equations/WP_data.xlsx")
+print(df.columns)

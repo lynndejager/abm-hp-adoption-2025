@@ -2,19 +2,22 @@ from model import UrbanModel
 import numpy as np
 import pandas as pd
 
-
 # Function to run the model with specific parameters
-def run_model(noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights):
+def run_model(noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights, seed_value):
+    np.random.seed(seed_value)
+    
     num_agents = 100
     num_steps = 25
     seed=56
     # Create the model with the given probabilities
-    model = UrbanModel(num_agents, seed, noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights)
+    model = UrbanModel(num_agents, noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights)
 
     for _ in range(num_steps):
         model.step()
 
     return model.datacollector.get_model_vars_dataframe()["Total HP Owners"].values[-1]  # Return only the last step's total HP owners
+
+seed_value = 9
 
 # # Baseline probabilities and parameters
 baseline_probs = {
@@ -91,7 +94,7 @@ for i in range(0, len(all_tests), batch_size):
     # Process the batch
     for test in batch:
         param_name, value, noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights = test
-        result = run_model(noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights)
+        result = run_model(noise_annoyance_prob, technical_failures_prob, performance_below_expectance_prob, recommendation_probability, weibull_scale, renovation_cooldown_steps, weights, seed_value)
         results.append((param_name, value, result))
 
     # Optionally save results for the batch and clear the list to free memory

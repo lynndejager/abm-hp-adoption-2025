@@ -1,0 +1,123 @@
+Sender: LSF System <lsfadmin@rivm-lsfsv-l17p>
+Subject: Job 25482743: <./batch_run.py> in cluster <RIVM-LSF-PRD> Exited
+
+Job <./batch_run.py> was submitted from host <rivm-biohn-l09p.int.ssc-campus.nl> by user <jagerdl> in cluster <RIVM-LSF-PRD> at Tue Aug 12 16:50:30 2025
+Job was executed on host(s) <rivm-lsfsv-l17p>, in queue <bio>, as user <jagerdl> in cluster <RIVM-LSF-PRD> at Tue Aug 12 16:50:31 2025
+</home/jagerdl> was used as the home directory.
+</home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis> was used as the working directory.
+Started at Tue Aug 12 16:50:31 2025
+Terminated at Tue Aug 12 16:50:31 2025
+Results reported at Tue Aug 12 16:50:31 2025
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+./batch_run.py
+------------------------------------------------------------
+
+Exited with exit code 126.
+
+Resource usage summary:
+
+    CPU time :                                   0.02 sec.
+    Max Memory :                                 -
+    Average Memory :                             -
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              -
+    Max Threads :                                -
+    Run time :                                   0 sec.
+    Turnaround time :                            1 sec.
+
+The output (if any) follows:
+
+
+
+PS:
+
+Read file <err.txt> for stderr output of this job.
+
+Sender: LSF System <lsfadmin@rivm-lsfsv-l17p>
+Subject: Job 25482748: <python ./batch_run.py> in cluster <RIVM-LSF-PRD> Exited
+
+Job <python ./batch_run.py> was submitted from host <rivm-biohn-l09p.int.ssc-campus.nl> by user <jagerdl> in cluster <RIVM-LSF-PRD> at Tue Aug 12 16:58:11 2025
+Job was executed on host(s) <rivm-lsfsv-l17p>, in queue <bio>, as user <jagerdl> in cluster <RIVM-LSF-PRD> at Tue Aug 12 16:58:11 2025
+</home/jagerdl> was used as the home directory.
+</home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis> was used as the working directory.
+Started at Tue Aug 12 16:58:11 2025
+Terminated at Tue Aug 12 17:02:23 2025
+Results reported at Tue Aug 12 17:02:23 2025
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+python ./batch_run.py
+------------------------------------------------------------
+
+Exited with exit code 1.
+
+Resource usage summary:
+
+    CPU time :                                   232.82 sec.
+    Max Memory :                                 415 MB
+    Average Memory :                             306.81 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              3
+    Max Threads :                                5
+    Run time :                                   252 sec.
+    Turnaround time :                            252 sec.
+
+The output (if any) follows:
+
+
+
+PS:
+
+Read file <err.txt> for stderr output of this job.
+
+Sender: LSF System <lsfadmin@rivm-lsfsv-l18p>
+Subject: Job 25487046: <python batch_run.py> in cluster <RIVM-LSF-PRD> Exited
+
+Job <python batch_run.py> was submitted from host <rivm-biohn-l07p.int.ssc-campus.nl> by user <jagerdl> in cluster <RIVM-LSF-PRD> at Wed Aug 13 09:58:01 2025
+Job was executed on host(s) <rivm-lsfsv-l18p>, in queue <bio>, as user <jagerdl> in cluster <RIVM-LSF-PRD> at Wed Aug 13 09:58:02 2025
+</home/jagerdl> was used as the home directory.
+</home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis> was used as the working directory.
+Started at Wed Aug 13 09:58:02 2025
+Terminated at Wed Aug 13 10:02:15 2025
+Results reported at Wed Aug 13 10:02:15 2025
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+python batch_run.py
+------------------------------------------------------------
+
+Exited with exit code 1.
+
+Resource usage summary:
+
+    CPU time :                                   223.17 sec.
+    Max Memory :                                 424 MB
+    Average Memory :                             272.62 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              3
+    Max Threads :                                5
+    Run time :                                   254 sec.
+    Turnaround time :                            254 sec.
+
+The output (if any) follows:
+
+
+
+PS:
+
+Read file <err.txt> for stderr output of this job.
+

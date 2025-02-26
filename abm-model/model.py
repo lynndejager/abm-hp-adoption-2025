@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 historical_data = pd.read_csv("historical_data_hp_adoption_cbs.csv")
-# historical_data["TimeStep"] = historical_data["Perioden"] - historical_data["Perioden"].min()
+# # historical_data["TimeStep"] = historical_data["Perioden"] - historical_data["Perioden"].min()
 print(historical_data.head())
 
 class UrbanModel(Model):
@@ -230,32 +230,32 @@ class UrbanModel(Model):
         nx.draw(self.network, pos, with_labels=True, node_size=50, node_color="blue", edge_color="gray")
         plt.show()
 
-if __name__ == "__main__":
-    # Initialize the model
-    num_agents = 100
-    model = UrbanModel(num_agents)
+# if __name__ == "__main__":
+#     # Initialize the model
+#     num_agents = 100
+#     model = UrbanModel(num_agents)
 
-    # Run the model for a specified number of steps
-    num_steps = 30
-    for step in range(num_steps):
-        model.step()
-        print(f"Step {step + 1} completed.")
+#     # Run the model for a specified number of steps
+#     num_steps = 30
+#     for step in range(num_steps):
+#         model.step()
+#         print(f"Step {step + 1} completed.")
 
-    # Collect and print the data
-    model_data = model.datacollector.get_model_vars_dataframe()
-    agent_data = model.datacollector.get_agent_vars_dataframe()
-    print(model_data)
-    print(agent_data)
+#     # Collect and print the data
+#     model_data = model.datacollector.get_model_vars_dataframe()
+#     agent_data = model.datacollector.get_agent_vars_dataframe()
+#     print(model_data)
+#     print(agent_data)
 
-    model_data["HP Growth Rate"] = model_data["Total HP Owners"].pct_change() * 100
+#     model_data["HP Growth Rate"] = model_data["Total HP Owners"].pct_change() * 100
 
-    # Plot comparison
-    plt.figure(figsize=(10, 5))
-    plt.plot(model_data.index, model_data["HP Growth Rate"], label="Model Growth Rate", marker="o")
-    plt.plot(historical_data["Perioden"], historical_data["Groei"], label="Historical Growth Rate", marker="s")
+#     # Plot comparison
+#     plt.figure(figsize=(10, 5))
+#     plt.plot(model_data.index, model_data["HP Growth Rate"], label="Model Growth Rate", marker="o")
+#     plt.plot(historical_data["Perioden"], historical_data["Groei"], label="Historical Growth Rate", marker="s")
 
-    plt.xlabel("Perioden")
-    plt.ylabel("HP Growth Rate (%)")
-    plt.title("Comparison of HP Growth Rate: Model vs. Historical Data")
-    plt.legend()
-    plt.show()
+#     plt.xlabel("Perioden")
+#     plt.ylabel("HP Growth Rate (%)")
+#     plt.title("Comparison of HP Growth Rate: Model vs. Historical Data")
+#     plt.legend()
+#     plt.show()

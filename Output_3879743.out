@@ -1,0 +1,41 @@
+Sender: LSF System <lsfadmin@rivm-lsfsv-l17p>
+Subject: Job 3879743: <python batch_run.py> in cluster <RIVM-LSF-PRD> Exited
+
+Job <python batch_run.py> was submitted from host <rivm-biohn-l10p.int.ssc-campus.nl> by user <jagerdl> in cluster <RIVM-LSF-PRD> at Thu Feb 13 13:19:42 2025
+Job was executed on host(s) <8*rivm-lsfsv-l17p>, in queue <bio>, as user <jagerdl> in cluster <RIVM-LSF-PRD> at Thu Feb 13 13:19:52 2025
+</home/jagerdl> was used as the home directory.
+</home/jagerdl/Documents/SEN1211/ABM-HP-1> was used as the working directory.
+Started at Thu Feb 13 13:19:52 2025
+Terminated at Thu Feb 13 13:19:53 2025
+Results reported at Thu Feb 13 13:19:53 2025
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+python batch_run.py
+------------------------------------------------------------
+
+Exited with exit code 2.
+
+Resource usage summary:
+
+    CPU time :                                   0.06 sec.
+    Max Memory :                                 9 MB
+    Average Memory :                             9.00 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              3
+    Max Threads :                                4
+    Run time :                                   1 sec.
+    Turnaround time :                            11 sec.
+
+The output (if any) follows:
+
+
+
+PS:
+
+Read file <Output_3879743.err> for stderr output of this job.
+

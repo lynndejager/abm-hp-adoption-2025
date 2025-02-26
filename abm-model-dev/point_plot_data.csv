@@ -1,0 +1,91 @@
+RunId,seed,Parameter,Parameter value,Total HP Owners,Total Activated Agents
+0,0,Noise annoyance probability,0.5,16,25
+1,0,Noise annoyance probability,1,16,24
+2,0,Noise annoyance probability,1.5,16,24
+3,1,Noise annoyance probability,0.5,10,26
+4,1,Noise annoyance probability,1,10,26
+5,1,Noise annoyance probability,1.5,10,26
+6,2,Noise annoyance probability,0.5,13,23
+7,2,Noise annoyance probability,1,13,23
+8,2,Noise annoyance probability,1.5,13,23
+9,3,Noise annoyance probability,0.5,15,24
+10,3,Noise annoyance probability,1,15,24
+11,3,Noise annoyance probability,1.5,15,24
+12,4,Noise annoyance probability,0.5,5,34
+13,4,Noise annoyance probability,1,5,34
+14,4,Noise annoyance probability,1.5,5,34
+15,5,Noise annoyance probability,0.5,13,25
+16,5,Noise annoyance probability,1,13,25
+17,5,Noise annoyance probability,1.5,13,25
+18,6,Noise annoyance probability,0.5,18,27
+19,6,Noise annoyance probability,1,18,27
+20,6,Noise annoyance probability,1.5,18,27
+21,7,Noise annoyance probability,0.5,13,20
+22,7,Noise annoyance probability,1,13,20
+23,7,Noise annoyance probability,1.5,13,20
+24,8,Noise annoyance probability,0.5,11,20
+25,8,Noise annoyance probability,1,11,20
+26,8,Noise annoyance probability,1.5,11,20
+27,9,Noise annoyance probability,0.5,15,23
+28,9,Noise annoyance probability,1,15,23
+29,9,Noise annoyance probability,1.5,15,23
+0,0,Neighbor noise annoyance probability,0.5,16,24
+1,0,Neighbor noise annoyance probability,1,16,24
+2,0,Neighbor noise annoyance probability,1.5,16,24
+3,1,Neighbor noise annoyance probability,0.5,10,26
+4,1,Neighbor noise annoyance probability,1,10,26
+5,1,Neighbor noise annoyance probability,1.5,10,26
+6,2,Neighbor noise annoyance probability,0.5,13,23
+7,2,Neighbor noise annoyance probability,1,13,23
+8,2,Neighbor noise annoyance probability,1.5,13,23
+9,3,Neighbor noise annoyance probability,0.5,15,24
+10,3,Neighbor noise annoyance probability,1,15,24
+11,3,Neighbor noise annoyance probability,1.5,15,24
+12,4,Neighbor noise annoyance probability,0.5,5,34
+13,4,Neighbor noise annoyance probability,1,5,34
+14,4,Neighbor noise annoyance probability,1.5,5,34
+15,5,Neighbor noise annoyance probability,0.5,13,25
+16,5,Neighbor noise annoyance probability,1,13,25
+17,5,Neighbor noise annoyance probability,1.5,13,25
+18,6,Neighbor noise annoyance probability,0.5,18,27
+19,6,Neighbor noise annoyance probability,1,18,27
+20,6,Neighbor noise annoyance probability,1.5,18,27
+21,7,Neighbor noise annoyance probability,0.5,13,20
+22,7,Neighbor noise annoyance probability,1,13,20
+23,7,Neighbor noise annoyance probability,1.5,13,20
+24,8,Neighbor noise annoyance probability,0.5,11,20
+25,8,Neighbor noise annoyance probability,1,11,20
+26,8,Neighbor noise annoyance probability,1.5,11,20
+27,9,Neighbor noise annoyance probability,0.5,15,23
+28,9,Neighbor noise annoyance probability,1,15,23
+29,9,Neighbor noise annoyance probability,1.5,15,23
+0,0,Total received recommendations threshold,0.5,16,28
+1,0,Total received recommendations threshold,1,16,24
+2,0,Total received recommendations threshold,1.5,16,24
+3,1,Total received recommendations threshold,0.5,10,26
+4,1,Total received recommendations threshold,1,10,26
+5,1,Total received recommendations threshold,1.5,10,26
+6,2,Total received recommendations threshold,0.5,13,27
+7,2,Total received recommendations threshold,1,13,23
+8,2,Total received recommendations threshold,1.5,13,23
+9,3,Total received recommendations threshold,0.5,15,28
+10,3,Total received recommendations threshold,1,15,24
+11,3,Total received recommendations threshold,1.5,15,24
+12,4,Total received recommendations threshold,0.5,5,34
+13,4,Total received recommendations threshold,1,5,34
+14,4,Total received recommendations threshold,1.5,5,34
+15,5,Total received recommendations threshold,0.5,13,27
+16,5,Total received recommendations threshold,1,13,25
+17,5,Total received recommendations threshold,1.5,13,25
+18,6,Total received recommendations threshold,0.5,18,31
+19,6,Total received recommendations threshold,1,18,27
+20,6,Total received recommendations threshold,1.5,18,27
+21,7,Total received recommendations threshold,0.5,13,24
+22,7,Total received recommendations threshold,1,13,20
+23,7,Total received recommendations threshold,1.5,13,20
+24,8,Total received recommendations threshold,0.5,11,22
+25,8,Total received recommendations threshold,1,11,20
+26,8,Total received recommendations threshold,1.5,11,20
+27,9,Total received recommendations threshold,0.5,15,25
+28,9,Total received recommendations threshold,1,15,23
+29,9,Total received recommendations threshold,1.5,15,23

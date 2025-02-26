@@ -3,7 +3,7 @@ from model import UrbanModel
 import pandas as pd
 
 def run_batch_simulation(num_runs, num_steps):
-    params = {"num_agents": 100, "seed": 7} # Example fixed parameter with seed
+    params = {"num_agents": 18000, "seed": 7} # Example fixed parameter with seed
 
     batch_runner = batch_run(
         UrbanModel,
@@ -18,7 +18,7 @@ def run_batch_simulation(num_runs, num_steps):
 
 if __name__ == "__main__":
     num_runs = 1  # Number of simulations to run
-    num_steps = 10 # Number of time steps for each simulation
+    num_steps = 30 # Number of time steps for each simulation
     results = pd.DataFrame(run_batch_simulation(num_runs, num_steps))
     # Save results to a CSV file
     results.to_csv("batch_run_results.csv", index=False)
