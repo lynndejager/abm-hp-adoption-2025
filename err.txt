@@ -1,0 +1,35 @@
+/home/jagerdl/.lsbatch/1755010230.25482743: line 8: ./batch_run.py: Permission denied
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [03:52<?, ?it/s]
+Traceback (most recent call last):
+  File "./batch_run.py", line 23, in <module>
+    results = pd.DataFrame(run_batch_simulation(num_runs, num_steps))
+  File "./batch_run.py", line 9, in run_batch_simulation
+    batch_runner = batch_run(
+  File "/home/jagerdl/.local/lib/python3.8/site-packages/mesa/batchrunner.py", line 75, in batch_run
+    data = process_func(run)
+  File "/home/jagerdl/.local/lib/python3.8/site-packages/mesa/batchrunner.py", line 143, in _model_run_func
+    model = model_cls(**kwargs)
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis/model.py", line 58, in __init__
+    a = HouseholdAgent(self, area_type)
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis/agent.py", line 7, in __init__
+    super().__init__(model)
+TypeError: __init__() missing 1 required positional argument: 'model'
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [03:42<?, ?it/s]
+Traceback (most recent call last):
+  File "batch_run.py", line 23, in <module>
+    results = pd.DataFrame(run_batch_simulation(num_runs, num_steps))
+  File "batch_run.py", line 9, in run_batch_simulation
+    batch_runner = batch_run(
+  File "/home/jagerdl/.local/lib/python3.8/site-packages/mesa/batchrunner.py", line 75, in batch_run
+    data = process_func(run)
+  File "/home/jagerdl/.local/lib/python3.8/site-packages/mesa/batchrunner.py", line 143, in _model_run_func
+    model = model_cls(**kwargs)
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis/model.py", line 58, in __init__
+    a = HouseholdAgent(self, i, area_type)
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis/agent.py", line 11, in __init__
+    self.construction_year = self.assign_construction_year()
+  File "/home/jagerdl/Documents/SEN1211/ABM-HP-1/abm-model-basis/agent.py", line 54, in assign_construction_year
+    rand = self.random.random()
+  File "/home/jagerdl/.local/lib/python3.8/site-packages/mesa/agent.py", line 44, in random
+    return self.model.random
+AttributeError: 'int' object has no attribute 'random'
