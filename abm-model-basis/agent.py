@@ -3,42 +3,6 @@ import math
 import random
 
 class HouseholdAgent(Agent):
-    # def __init__(self, model, area_type, weibull_scale=28.5, weibull_shape=2.39):
-    #     super().__init__(model)
-
-    #     """Home and location attributes."""
-    #     self.area_type = area_type
-    #     self.construction_year = self.assign_construction_year()
-    #     self.age = 2025 - self.construction_year  # Set to current year
-    #     self.renovation = None
-        
-    #     """Resident attributes."""
-    #     self.active = False
-    #     self.intends_to_adopt = False  
-    #     self.annoyance_noise_from_neighbor = False
-    #     self.num_connections = 0
-    #     self.descriptive_norm = 0
-    #     self.descriptive_norm_weight = self.random.uniform(0.2, 0.6) # randomly chosen values, to be updated with data
-    #     self.perceived_expectation = self.random.uniform(0, 1)  # randomly chosen values, to be updated with data
-    #     self.injunctive_norm_sensitivity = self.random.uniform(0, 1)  # randomly chosen values, to be updated with data
-    #     self.subjective_norm_sensitivity = self.random.uniform(0, 1)  # Sensitivity to subjective norm
-    #     self.trusted_neighbors = []  # Will be set after all agents are created
-        
-    #     """Resident attributes - agent type specific."""
-    #     self.hp_owner = self.determine_hp_owner()
-    #     self.weibull_scale = weibull_scale
-    #     self.weibull_shape = weibull_shape
-
-    #     if self.hp_owner:
-    #         self.is_new_hp_owner = True
-    #         self.boiler_age = None
-    #         self.replacement_age = None
-    #     else:
-    #         self.boiler_age, self.replacement_age = self.initialize_boiler_age()
-        
-    #     self.attributes = self.initialize_attributes()
-    #     self.check_initial_activation()
-
     def __init__(self, model, area_type, weibull_scale=28.5, weibull_shape=2.39):
         super().__init__(model)
 
@@ -51,7 +15,7 @@ class HouseholdAgent(Agent):
         self.weibull_shape = weibull_shape
         
         """Activation & adoption flags."""
-        self.active = False
+        # self.active = False
         self.intends_to_adopt = False  
         self.hp_owner = self.determine_hp_owner()
         self.is_new_hp_owner = self.hp_owner
@@ -61,8 +25,6 @@ class HouseholdAgent(Agent):
         self.num_connections = 0
         self.descriptive_norm = 0
         self.descriptive_norm_weight = self.random.uniform(0.2, 0.6)
-        self.perceived_expectation = self.random.uniform(0, 1)
-        self.injunctive_norm_sensitivity = self.random.uniform(0, 1)
         self.subjective_norm_sensitivity = self.random.uniform(0, 1)
         self.trusted_neighbors = []
 
@@ -86,8 +48,6 @@ class HouseholdAgent(Agent):
         """Opportunity-related attributes."""
         self.planning_major_renovation = self.random.random() < 0.01
         self.district_heating_soon = self.random.random() < 0.1        # placeholder, data to be added
-
-        # self.check_initial_activation()
     
     @property
     def motivation_dict(self):
@@ -166,64 +126,7 @@ class HouseholdAgent(Agent):
             4: 0.08,
             5: 0.107
         }
-        return self.random.random() < hp_probabilities[self.area_type]
-    
-    # def initialize_attributes(self):
-    #     if not self.hp_owner:
-    #         return {
-    #             # "renovation":  self.renovate(),
-    #             "annoyance_noise_from_neighbor": False,  
-    #             "boiler_age": self.boiler_age,
-    #             "replacement_age": self.replacement_age,
-    #             "capability": {
-    #                 "home_unsuitable": self.random.random() < 0.41,
-    #                 "no_knowledge": self.match_no_knowledge(),
-    #                 "lack_of_info": self.random.random() < 0.42,
-    #                 "no_choice": self.random.random() < 0.3, # randomly chosen value, to be updated with data on percentage of renters
-    #                 "fin_ability": self.match_fin_ability()
-    #                 # "hassle": self.random.random() < 0.33,
-    #                 # "plan_to_move_or_renovate": self.random.random() < 0.08, # not a barrier but an enabler, to be changed?
-    #             },
-    #             "motivation": {
-    #                 "sustainability": self.random.random() < 0.56,
-    #                 "energy independence": self.random.random() < 0.19,
-    #                 "positive_attitude": self.random.random() < 0.30,
-    #                 "fin_benefits": self.random.random() < 0.36, # randomly chosen value, to be updated with data
-    #                 "expectation_hp_mandatory": self.random.random() < 0.18,
-    #                 "resistance_to_change": self.random.random() < 0.34, # randomly chosen value, to be updated with data
-    #                 "hassle": self.random.random() < 0.33 # randomly chosen value, to be updated with data
-    #             }
-    #         }
-    #     else:
-    #         # Return a default dictionary for HP owners
-    #         return {
-    #             "annoyance_noise_from_neighbor": False,
-    #             "boiler_age": None,
-    #             "replacement_age": None,
-    #             "capability": {},
-    #             "motivation": {}
-    #         }
-    
-    # def match_no_knowledge(self):
-    #     statement_1_incorrect = self.random.random() < 0.61  
-    #     statement_2_incorrect = self.random.random() < 0.69
-    #     statement_3_incorrect = self.random.random() < 0.50
-    #     statement_4_incorrect = self.random.random() < 0.83 
-    #     statement_5_incorrect = self.random.random() < 0.70
-    #     statement_6_incorrect = self.random.random() < 0.71
-
-    #     # Count how many statements are incorrect
-    #     incorrect_count = sum([
-    #         statement_1_incorrect,
-    #         statement_2_incorrect,
-    #         statement_3_incorrect,
-    #         statement_4_incorrect,
-    #         statement_5_incorrect,
-    #         statement_6_incorrect
-    #     ])
-
-    #     # If more than 4 incorrect statements, agent has no knowledge
-    #     return incorrect_count > 4
+        return self.random.random() < hp_probabilities[self.area_type] # hp owner status will be determined by survey data
 
     def match_no_knowledge(self):
         incorrect_statements = [self.random.random() < p for p in [0.61, 0.69, 0.50, 0.83, 0.70, 0.71]]
@@ -257,38 +160,6 @@ class HouseholdAgent(Agent):
         # Otherwise, the agent has capability
         return True
     
-    # def calculate_net_cost_benefit(self, opportunity):
-    #     benefits = opportunity["financial_benefits"]
-    #     costs = opportunity["financial_costs"]
-    #     policy_awareness = opportunity["policy_awareness"]
-
-    #     benefit_score = 0
-    #     cost_score = 0
-
-    #     if benefits["energy_bill_savings"]:
-    #         benefit_score += 1.5
-    #     if benefits["long_term_savings"]:  
-    #         benefit_score += 1.0
-    #     if benefits["increased_home_value"]:
-    #         benefit_score += 0.5
-
-    #     if costs["investment_costs"]:
-    #         cost_score += 2.0
-    #     if costs["long_term_costs"]:
-    #         cost_score += 1.0
-
-    #     if policy_awareness:
-    #         cost_score -= 1.0
-
-    #     net_score = benefit_score - cost_score
-
-    #     return net_score
-    
-    # def has_opportunity(self, opportunity):
-    #     net_score = self.calculate_net_cost_benefit(opportunity)
-    #     if opportunity["policy_awareness"] and net_score > 0:
-    #         return True
-    
     def set_trusted_neighbors(self):
         """Randomly select a subset of neighbors as trusted neighbors."""
         neighbors = list(self.model.network.neighbors(self))
@@ -304,29 +175,6 @@ class HouseholdAgent(Agent):
             return 0
         hp_owners = sum(1 for agent in self.trusted_neighbors if agent.hp_owner)
         return hp_owners / len(self.trusted_neighbors)
-
-    # def has_motivation(self, motivation):
-    #     """ This logic assumes that norms amplify the internal motivation score."""
-    #     internal_score = sum(1 for value in motivation.values() if value)
-    #     internal_score_normalized = internal_score / len(motivation)
-
-    #     injunctive_norm = self.perceived_expectation * self.injunctive_norm_sensitivity
-
-    #     subjective_norm = self.calculate_subjective_norm() * self.subjective_norm_sensitivity
-
-    #     # Weights for each component (to be adjusted)
-    #     alpha = 0.5  # internal motivation
-    #     beta = 0.15  # descriptive norm
-    #     gamma = 0.15 # injunctive norm
-    #     delta = 0.2  # subjective norm
-
-    #     combined_motivation = (
-    #         alpha * internal_score_normalized +
-    #         beta * self.descriptive_norm +
-    #         gamma * injunctive_norm +
-    #         delta * subjective_norm
-    #     )
-    #     return combined_motivation > 0.2  # threshold to be adjusted
     
     def has_motivation(self, motivation):
         """
@@ -337,10 +185,10 @@ class HouseholdAgent(Agent):
         # --- Motivators ---
         sustainability = float(motivation.get("sustainability", 0))
         independence = float(motivation.get("energy independence", 0))
-        expectations_choice = float(motivation.get("expectation_hp_mandatory", 0))
+        expectation_hp_mandatory = float(motivation.get("expectation_hp_mandatory", 0))
         fin_benefits = float(motivation.get("fin_benefits", 0))
 
-        average_motivators = (sustainability + independence + expectations_choice + fin_benefits) / 4.0
+        average_motivators = (sustainability + independence + expectation_hp_mandatory + fin_benefits) / 4.0
 
         # --- Demotivators ---
         noise = float(motivation.get("annoyance_noise_from_neighbor", 0))
@@ -385,40 +233,18 @@ class HouseholdAgent(Agent):
     
     def adoption_intention(self):
         if self.opportunity_event():
-            self.active = True
+            # self.active = True
             self.intends_to_adopt = self.has_capability(self.capability_dict) and self.has_motivation(self.motivation_dict)
         else:
-            self.active = False
+            # self.active = False
             self.intends_to_adopt = False
         return self.intends_to_adopt
-
-    # def adoption_intention(self):
-    #     if self.active:
-    #         self.intends_to_adopt = (
-    #             self.has_capability(self.attributes["capability"]) and self.opportunity_event() self.has_motivation(self.attributes["motivation"])
-    #         )
-    #     return self.intends_to_adopt
-    
-    # def check_initial_activation(self):
-    #     if self.annoyance_noise_from_neighbor:
-    #         self.active = False
-    #     # Decide if renovation to be included here?
-    #     elif (self.boiler_age is not None and self.boiler_age > 20) or self.renovation == True: 
-    #         self.active = True
-
-    # def check_triggers(self):
-    #     if self.annoyance_noise_from_neighbor:
-    #         self.active = False
-    #     # Decide if renovation to be included here?
-    #     elif (self.boiler_age is not None and self.boiler_age > 20) or self.renovation == True:
-    #         self.active = True
 
     def adopt_heat_pump(self):
         if self.intends_to_adopt and not self.hp_owner:
             self.hp_owner = True
             self.is_new_hp_owner = True  
             self.boiler_age = None
-            # self.attributes["boiler_age"] = None  # Fix potential stale attributes
             self.renovation = None
             self.active = False  
 
@@ -445,57 +271,24 @@ class HouseholdAgent(Agent):
             # External info
             elif self.random.random() < p_external_info:
                 self.lack_of_info = False
+    
+    def update_lack_of_info(self, p_got_info=0.1, info_gain=0.1):
+        if not self.hp_owner and self.lack_of_info > 0:
+            if self.random.random() < p_got_info:
+                self.lack_of_info = max(0.0, self.lack_of_info - info_gain)
 
-    # def step(self):
-    #     self.age += 1
-
-    #     # Update descriptive norm dynamically
-    #     self.update_descriptive_norm()
-    #     self.update_lack_of_info()  
-
-    #     """Agent is not activated if it is annoyed by noise from a neighbor's heat pump."""
-    #     if self.annoyance_noise_from_neighbor:
-    #         self.active = False
-        
-    #     else:
-    #         if not self.hp_owner: 
-    #             """Boiler ages by 1 year each step."""
-    #             if self.boiler_age is None:
-    #                 self.boiler_age = 0
-    #             self.boiler_age += 1
-    #             # self.update_renovation()
-                
-    #             self.intends_to_adopt = self.adoption_intention()
-
-    #             # self.check_triggers()
-    #             if self.intends_to_adopt:
-    #                 self.adopt_heat_pump()
-    #                 self.intends_to_adopt = False  
-    #             # else:
-    #             #     self.adoption_intention()  
-
-    #             """
-    #             If boiler age exceeds replacement age and agent has not adopted a heat pump, 
-    #             it will adopt a boiler and the boiler age is reset.
-    #             """
-    #             if self.boiler_age is not None and self.boiler_age > self.replacement_age and not self.hp_owner:
-    #                 self.boiler_age = 0
-    #                 self.replacement_age = self.random.weibullvariate(self.weibull_scale, self.weibull_shape)
-    #                 self.active = False
-    #                 self.boiler_age = max(self.boiler_age, 0)  # Ensure boiler_age is not negative
-
-    def step(self):
-        self.age += 1
+        def step(self):
+            self.age += 1
 
         # Update social influence
         self.update_descriptive_norm()
         self.update_lack_of_info()  
 
         # Agent cannot be active if annoyed by neighbor noise
-        if self.annoyance_noise_from_neighbor:
-            self.active = False
-            self.intends_to_adopt = False
-            return
+        # if self.annoyance_noise_from_neighbor:
+        #     self.active = False
+        #     self.intends_to_adopt = False
+        #     return
 
         if not self.hp_owner:
             # Boiler ages each step
